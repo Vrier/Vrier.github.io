@@ -11,7 +11,7 @@
 
 name: "Dr. Thomas Stephen"
 position: "Fellow in Linguistics · School of Linguistic, Speech, and Communication Sciences, Trinity College Dublin"
-updated: "November 2026"
+updated: "December 2026"
 contact:
   phone: "+44 7950 641625"
   email: "tmurrays@tcd.ie"
@@ -54,22 +54,26 @@ sections:
   - id: education
     title: "Education"
     nav: "Education"
+    layout: entries         # institution and place, then degree and dates (as the old LaTeX CV)
     items:
       - when: "2017-2023"
         what: "PhD Linguistics and English Language"
         where: "University of Edinburgh"
+        place: "Edinburgh"
         notes:
           - "Thesis: [*The Semantics of Nominal and Clausal Embedding*](/files/TSPhD.pdf)"
           - "Supervisors: Dr. [Robert Truswell](http://robtruswell.com/), Dr. [Bryan Pickel](https://bryanpickel.weebly.com/), Dr. [Wataru Uegaki](https://www.wataruuegaki.com/)"
       - when: "2015-2016"
         what: "MSc Philosophy"
         where: "University of Edinburgh"
+        place: "Edinburgh"
         notes:
           - "Thesis: *The Modifier Analysis of Propositional Attitudes*"
           - "Supervisor: Dr. Bryan Pickel"
       - when: "2012-2015"
         what: "BA Philosophy (First Class)"
         where: "Durham University"
+        place: "Durham"
         notes:
           - "Dissertation: *Non-Belief Attitudes in Scientific Contexts*"
           - "Supervisor: Prof. Peter Vickers"
@@ -77,16 +81,20 @@ sections:
   - id: employment
     title: "Employment"
     nav: "Employment"
+    layout: entries
     items:
       - when: "2024-present"
         what: "Fellow in Linguistics"
         where: "Trinity College Dublin"
+        place: "Dublin"
       - when: "2023-2024"
         what: "Lecturer in Linguistics (Semantics)"
         where: "Queen Mary University of London"
+        place: "London"
       - when: "2017-2023"
         what: "Tutor in Linguistics and Philosophy"
         where: "University of Edinburgh"
+        place: "Edinburgh"
 
   - id: teaching
     title: "Teaching Experience"

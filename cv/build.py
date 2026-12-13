@@ -63,33 +63,39 @@ def plain(text):
 # ---------------------------------------------------------------- blocks
 
 def row(item):
-    parts = []
-    fields = {"what": item.get("what"), "detail": item.get("detail"),
-              "topics": " · ".join(item.get("topics") or []), "where": item.get("where")}
-    for key, cls in (("what", "what"), ("detail", "detail"), ("topics", "detail topics"), ("where", "where")):
-        if fields[key]:
-            parts.append(f'<div class="{cls}">{inline(fields[key])}</div>')
+    """A dated line, as the old LaTeX CV's cvhonor: date | **title**, detail | place."""
+    text = f'<span class="what">{inline(item["what"])}</span>' if item.get("what") else ""
+    if item.get("detail"):
+        text += f'<span class="sep">,</span> <span class="detail">{inline(item["detail"])}</span>'
+    if item.get("topics"):
+        text += f'<span class="topics">{" · ".join(inline(t) for t in item["topics"])}</span>'
     if item.get("notes"):
-        lis = "".join(f"<li>{inline(n)}</li>" for n in item["notes"])
-        parts.append(f'<ul class="notes">{lis}</ul>')
+        text += '<ul class="notes">' + "".join(f"<li>{inline(n)}</li>" for n in item["notes"]) + "</ul>"
+    where = f'<div class="where">{inline(item["where"])}</div>' if item.get("where") else '<div class="where"></div>'
     return (f'<div class="row"><div class="when">{html.escape(dates(item.get("when")))}</div>'
-            f'<div class="body">{"".join(parts)}</div></div>')
+            f'<div class="body">{text}</div>{where}</div>')
+
+
+def entry(item):
+    """An entry as the old LaTeX CV's cventry: institution and place, then role and dates, then notes."""
+    notes = ""
+    if item.get("notes"):
+        notes = '<ul class="notes">' + "".join(f"<li>{inline(n)}</li>" for n in item["notes"]) + "</ul>"
+    return (f'<div class="entry"><div class="e-org">{inline(item.get("where", ""))}</div>'
+            f'<div class="e-place">{inline(item.get("place", ""))}</div>'
+            f'<div class="e-pos">{inline(item.get("what", ""))}</div>'
+            f'<div class="e-date">{html.escape(dates(item.get("when")))}</div>{notes}</div>')
 
 
 def talks(items):
-    out, last = [], None
+    """Talks as the old LaTeX CV's cvpub lines: **Event** Year. Title, with co-authors, venue."""
+    out = []
     for t in items:
-        year = str(t.get("when", ""))
-        shown = html.escape(year) if year != last else ""
-        last = year
-        co = f'<span class="co">with {inline(t["with"])}</span>' if t.get("with") else ""
-        out.append(
-            f'<div class="talk"><div class="yr">{shown}</div>'
-            f'<div class="tt"><span class="ev">{inline(t["event"])}'
-            f'<span class="at">{" · " + inline(t["where"]) if t.get("where") else ""}</span></span>'
-            f'<em>{inline(t["title"])}</em>{co}</div>'
-            f'<div class="vn">{inline(t.get("where", ""))}</div></div>')
-    return '<div class="talks">' + "".join(out) + "</div>"
+        co = f', with {inline(t["with"])}' if t.get("with") else ""
+        at = f', {inline(t["where"])}' if t.get("where") else ""
+        out.append(f'<p class="pub"><b>{inline(t["event"])}</b> {html.escape(str(t.get("when", "")))}. '
+                   f'<span class="tt">{inline(t["title"])}</span>{co}{at}</p>')
+    return '<div class="pubs">' + "".join(out) + "</div>"
 
 
 def on_cv(items):
@@ -100,14 +106,17 @@ def on_cv(items):
 def block(node, level=0):
     out = []
     if node.get("items"):
+        items = on_cv(node["items"])
         if node.get("layout") == "talks":
-            out.append(talks(on_cv(node["items"])))
+            out.append(talks(items))
+        elif node.get("layout") == "entries":
+            out.append('<div class="entries">' + "".join(entry(i) for i in items) + "</div>")
         elif node.get("layout") == "inline":
             lis = "".join(f'<li>{inline(i["what"])}' + (f' <span class="detail">{inline(i["detail"])}</span>' if i.get("detail") else "") + "</li>"
-                          for i in node["items"])
-            out.append(f'<div class="rows"><div class="row"><div class="when"></div><div class="body"><ul class="inline-list">{lis}</ul></div></div></div>')
+                          for i in items)
+            out.append(f'<div class="rows"><div class="row"><div class="when"></div><div class="body"><ul class="inline-list">{lis}</ul></div><div class="where"></div></div></div>')
         else:
-            out.append('<div class="rows">' + "".join(row(i) for i in node["items"]) + "</div>")
+            out.append('<div class="rows">' + "".join(row(i) for i in items) + "</div>")
     for g in node.get("groups", []):
         tag = "h3" if level == 0 else "h4"
         out.append(f'<div class="group lvl{level}"><{tag}>{inline(g["title"])}</{tag}>{block(g, level + 1)}</div>')
@@ -117,136 +126,124 @@ def block(node, level=0):
 # ---------------------------------------------------------------- page
 
 CSS = """
-:root{--paper:oklch(0.986 0.004 95);--paper-2:oklch(0.968 0.006 88);--ink:oklch(0.245 0.012 260);
---ink-soft:oklch(0.44 0.012 260);--ink-faint:oklch(0.54 0.01 260);--rule:oklch(0.885 0.008 260);
---rule-strong:oklch(0.8 0.01 260);--accent:oklch(0.55 0.15 33);--accent-deep:oklch(0.46 0.14 33);
---accent-soft:oklch(0.95 0.03 45);--sans:"Space Grotesk",system-ui,sans-serif;--serif:"Newsreader",Georgia,serif;
---mono:"JetBrains Mono",ui-monospace,monospace;--maxw:1180px;--gutter:clamp(20px,5vw,64px)}
+/* After his old LaTeX CV (Awesome-CV, academic-cv.cls): Roboto Thin name, Source Sans 3 text,
+   black and greys, ruled section titles, institution and place over role and dates. */
+:root{--ink:#000;--gray:#5d5d5d;--light:#999;--rule:#5d5d5d;--paper:#fff;
+--sans:"Source Sans 3","Source Sans Pro",system-ui,sans-serif;--head:"Roboto","Source Sans 3",system-ui,sans-serif;
+--maxw:860px;--gutter:clamp(18px,5vw,48px);--datecol:5.2em;--gap:0.45cm}
+sub,sup{line-height:0;font-size:.72em}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-.skip{position:absolute;left:12px;top:-64px;z-index:300;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:6px;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;text-decoration:none}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+.skip{position:absolute;left:12px;top:-64px;z-index:300;background:var(--ink);color:#fff;padding:10px 14px;border-radius:4px;font:400 .9rem var(--sans);text-decoration:none}
 .skip:focus{top:12px}
-@media print{.skip{display:none}}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
-font-size:clamp(1.02rem,0.5vw + 0.95rem,1.16rem);line-height:1.62;-webkit-font-smoothing:antialiased;font-synthesis:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;
+font-size:clamp(1rem,0.3vw + 0.94rem,1.08rem);line-height:1.42;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-::selection{background:var(--accent-soft)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter)}
-header.site{position:sticky;top:0;z-index:50;background:color-mix(in oklab,var(--paper) 88%,transparent);
-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;min-height:64px;flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none}
-.brand b{font-family:var(--sans);font-weight:600;font-size:1.02rem;letter-spacing:-0.01em}
-.brand .tag{font-family:var(--mono);font-size:0.76rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint)}
+header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid #e3e3e3}
+header.site .wrap{max-width:1120px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-weight:600;font-size:1.02rem}
+.brand .tag{font-variant-caps:all-small-caps;letter-spacing:.04em;color:var(--gray)}
 nav.secnav{display:flex;gap:2px;align-items:center}
-nav.secnav a{font-family:var(--mono);font-size:0.78rem;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;
-color:var(--ink-soft);padding:8px 10px;border-radius:6px;position:relative;white-space:nowrap;transition:color .18s,background .18s}
-nav.secnav a:hover{color:var(--ink);background:var(--paper-2)}
-nav.secnav a.active{color:var(--accent-deep)}
-nav.secnav a.active::before{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:1.5px;background:var(--accent)}
-.btn{font-family:var(--mono);font-size:0.8rem;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;
-background:var(--ink);color:var(--paper);padding:13px 20px;border-radius:7px;display:inline-flex;gap:10px;align-items:center;
-transition:.18s;white-space:nowrap}
-.btn:hover{background:var(--accent-deep)}
-.intro{padding-block:clamp(44px,7vw,84px) clamp(28px,4vw,44px)}
-h1.name{font-family:var(--sans);font-weight:600;letter-spacing:-0.03em;line-height:1;font-size:clamp(2.4rem,6vw,4rem);margin:0 0 18px}
-.pos{font-family:var(--mono);font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent-deep);
-margin:0 0 22px;max-width:72ch;line-height:1.6}
-ul.contact{list-style:none;margin:0 0 28px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-ul.contact a{font-family:var(--mono);font-size:0.8rem;letter-spacing:0.03em;color:var(--ink-soft);border:1px solid var(--rule-strong);
-border-radius:999px;padding:6px 14px;text-decoration:none;display:inline-flex;transition:.18s}
-ul.contact a:hover{border-color:var(--accent);color:var(--accent-deep);background:var(--accent-soft)}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
-.upd{font-family:var(--mono);font-size:0.78rem;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-faint)}
-main section{padding-block:clamp(40px,6vw,72px);border-top:1px solid var(--rule)}
-.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:30px}
-.sec-num{font-family:var(--mono);font-size:0.8rem;color:var(--accent-deep);font-weight:600;letter-spacing:0.04em}
-.sec-title{font-family:var(--sans);font-weight:600;font-size:clamp(1.5rem,2.6vw,2.05rem);letter-spacing:-0.02em;margin:0}
-.group{margin-top:34px}
-.group:first-child{margin-top:0}
-.group h3{font-family:var(--sans);font-weight:600;font-size:1.14rem;letter-spacing:-0.01em;margin:0 0 12px}
-.group.lvl1{margin-top:22px}
-.group h4{font-family:var(--mono);font-weight:500;font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;
-color:var(--ink-soft);margin:0 0 8px}
-.rows,.talks{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:130px 1fr;gap:22px;padding:13px 0;border-top:1px solid var(--rule)}
-.row:first-child,.talk:first-child{border-top:1px solid var(--rule-strong)}
-.row .when,.talk .yr{font-family:var(--mono);font-size:0.84rem;color:var(--accent-deep);font-weight:500;padding-top:2px}
-.row .what{font-family:var(--sans);font-weight:500;font-size:1.02rem;letter-spacing:-0.01em;line-height:1.4}
-.row .detail{color:var(--ink-soft);line-height:1.5;margin-top:2px}
-.row .where{font-family:var(--mono);font-size:0.8rem;color:var(--ink-soft);margin-top:4px}
-.row ul.notes{margin:6px 0 0;padding-left:1.1em;color:var(--ink-soft)}
-.row ul.notes li{margin:2px 0}
-.inline-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-family:var(--sans);font-weight:500;font-size:1.02rem;letter-spacing:-0.01em;line-height:1.5}
-.inline-list li+li::before{content:"·";margin:0 12px;color:var(--ink-faint);font-weight:400}
-.inline-list .detail{font-family:var(--serif);font-weight:400;color:var(--ink-soft)}
-.body a,.tt a{text-decoration-color:var(--rule-strong);text-underline-offset:3px}
-.body a:hover,.tt a:hover{color:var(--accent-deep);text-decoration-color:var(--accent)}
-.talk{display:grid;grid-template-columns:130px 1fr 0.6fr;gap:22px;align-items:baseline;padding:16px 0;border-top:1px solid var(--rule)}
-.talk .tt{font-family:var(--serif);font-style:italic;font-size:1.06rem;line-height:1.4}
-.talk .tt .ev{display:block;font-style:normal;font-family:var(--sans);font-size:0.86rem;font-weight:500;letter-spacing:-0.01em;
-color:var(--ink);margin-bottom:3px}
-.talk .tt .co{font-style:normal;font-family:var(--mono);font-size:0.78rem;color:var(--ink-faint);display:block;margin-top:4px}
-.talk .vn{font-family:var(--mono);font-size:0.8rem;color:var(--ink-soft);text-align:right}
-.talk .at{display:none}
-footer{border-top:1px solid var(--rule);padding-block:34px}
-.foot{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;font-family:var(--mono);
-font-size:0.76rem;letter-spacing:0.04em;color:var(--ink-faint);text-transform:uppercase}
+nav.secnav a{font-variant-caps:all-small-caps;letter-spacing:.04em;font-size:1.02rem;text-decoration:none;color:var(--gray);
+padding:6px 9px;border-bottom:1.5px solid transparent;white-space:nowrap}
+nav.secnav a:hover{color:var(--ink)}
+nav.secnav a.active{color:var(--ink);border-bottom-color:var(--ink)}
+/* header */
+.intro{text-align:center;padding-block:clamp(34px,6vw,60px) 6px}
+h1.name{font-family:var(--head);font-weight:100;font-size:clamp(2.3rem,6vw,3.4rem);line-height:1.05;margin:0 0 10px;color:var(--ink)}
+.pos{font-variant-caps:small-caps;font-size:1.04rem;letter-spacing:.02em;margin:0 auto 10px;line-height:1.4;text-wrap:balance}
+.pos .dot{margin:0 .55em}
+ul.contact{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;font-family:var(--head);font-size:.86rem}
+ul.contact li{display:inline-flex;align-items:center}
+ul.contact li+li::before{content:"|";margin:0 .9em;color:var(--ink)}
+ul.contact a{text-decoration:none;display:inline-flex;align-items:center;gap:.35em;padding:3px 0}
+ul.contact a:hover{text-decoration:underline}
+ul.contact svg{width:.95em;height:.95em;fill:currentColor;flex:none}
+.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin-top:18px}
+.btn{font-weight:600;font-size:.92rem;text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:7px 16px;border-radius:3px;display:inline-flex;gap:8px;align-items:center}
+.btn:hover{background:var(--ink);color:#fff}
+.upd{font-variant-caps:all-small-caps;letter-spacing:.04em;color:var(--gray)}
+/* sections */
+main section{padding-top:clamp(18px,3vw,26px)}
+.sec-head{margin:0 0 8px}
+.sec-title{display:flex;align-items:baseline;gap:.3em;font-weight:400;font-size:1.55rem;line-height:1.2;margin:0}
+.sec-title::after{content:"";flex:1;border-bottom:.9pt solid var(--rule);transform:translateY(-.28em)}
+.group{margin-top:10px}
+.group h3{font-variant-caps:small-caps;font-weight:400;font-size:1.3rem;letter-spacing:.02em;margin:10px 0 4px;line-height:1.2}
+.group.lvl1 h4{font-weight:400;font-size:1.12rem;color:var(--gray);margin:10px 0 4px}
+/* entries: education, employment */
+.entries{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.entry{display:grid;grid-template-columns:1fr auto;column-gap:1em}
+.e-org{font-weight:700}
+.e-place,.e-date{font-weight:300;font-style:italic;text-align:right;white-space:nowrap}
+.e-pos{font-variant-caps:small-caps;letter-spacing:.015em}
+.entry ul.notes{grid-column:1 / -1}
+ul.notes{margin:3px 0 0;padding:0;list-style:none;font-weight:300}
+ul.notes li{position:relative;padding-left:1.1em;margin:1px 0}
+ul.notes li::before{content:"•";position:absolute;left:.2em}
+/* dated rows: teaching, organisation */
+.rows{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.row{display:grid;grid-template-columns:var(--datecol) 1fr auto;column-gap:var(--gap);align-items:baseline}
+.row .when{text-align:right;white-space:nowrap}
+.row .what{font-weight:600}
+.row .sep{color:var(--gray)}
+.row .topics{display:block;font-weight:300}
+.row .where{font-weight:300;font-style:italic;color:var(--gray);text-align:right;white-space:nowrap}
+.inline-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-weight:600}
+.inline-list li+li::before{content:"·";margin:0 .6em;color:var(--gray);font-weight:400}
+.inline-list .detail{font-weight:400}
+.body a,.pub a,.entry a{text-decoration-color:#bbb;text-underline-offset:2px}
+.body a:hover,.pub a:hover,.entry a:hover{text-decoration-color:var(--ink)}
+/* presentations */
+.pubs{margin-top:6px}
+.pub{margin:0 0 6px;padding-left:.7cm;text-indent:-.7cm}
+.pub b{font-weight:700}
+footer{margin-top:40px;border-top:1px solid #e3e3e3;padding-block:22px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-variant-caps:all-small-caps;letter-spacing:.04em;color:var(--gray)}
 @media screen and (max-width:900px){
-  nav.secnav{order:3;width:100%;overflow-x:auto;padding-bottom:8px;margin-top:-4px;scrollbar-width:none}
+  .bar{min-height:0;padding-top:10px}
+  nav.secnav{order:3;width:100%;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
   nav.secnav::-webkit-scrollbar{display:none}
-  html{scroll-padding-top:120px}
-  .talk{grid-template-columns:90px 1fr}
-  .talk .vn{grid-column:2;text-align:left;margin-top:2px}
-  .row{grid-template-columns:90px 1fr}
+  html{scroll-padding-top:110px}
 }
 @media screen and (max-width:620px){
-  .row,.talk{grid-template-columns:1fr;gap:3px}
-  .talk .vn{grid-column:1}
-  .row .when:empty,.talk .yr:empty{display:none}
-  .inline-list{flex-direction:column;gap:6px}
+  .row{grid-template-columns:1fr;row-gap:0}
+  .row .when{text-align:left;color:var(--gray);font-size:.92em}
+  .row .when:empty,.row .where:empty{display:none}
+  .row .where{text-align:left}
+  .inline-list{flex-direction:column;gap:2px}
   .inline-list li+li::before{display:none}
+  ul.contact li+li::before{content:none}
+  ul.contact li{margin:0 .6em}
 }
 @media print{
-  :root{--paper:#fff}
-  body{font-size:9.6pt;line-height:1.28;background:#fff}
-  header.site,footer,.actions{display:none!important}
+  :root{--datecol:1.75cm}
+  body{font-size:10pt;line-height:1.26}
+  header.site,footer,.actions,.skip{display:none!important}
   .wrap{max-width:none;padding:0}
-  .intro{padding:0 0 9pt}
-  h1.name{font-size:21pt;margin:0 0 5pt}
-  .pos{font-size:7.6pt;margin:0 0 5pt;letter-spacing:0.05em}
-  ul.contact{gap:0;margin:0}
-  ul.contact a{border:0;padding:0;font-size:8.2pt;color:var(--ink-soft)}
-  ul.contact li+li::before{content:"·";margin:0 7pt;color:var(--ink-faint);font-family:var(--mono)}
-  main section{padding:7pt 0 2pt;border-top:0.75pt solid var(--rule-strong)}
-  .sec-head{margin-bottom:5pt;gap:8pt;break-after:avoid}
-  .sec-num{font-size:7.6pt}
-  .sec-title{font-size:12.5pt}
-  .group{margin-top:6pt}
-  .group.lvl1{margin-top:6pt}
-  .group h3{font-size:10pt;margin:0 0 3pt;break-after:avoid}
-  .group h4{font-size:7.2pt;margin:0 0 2pt;break-after:avoid}
-  .row,.talk{grid-template-columns:20mm 1fr;gap:8pt;padding:1.9pt 0;border-top:0.5pt solid var(--rule);break-inside:avoid}
-  .row:first-child,.talk:first-child{border-top:0.5pt solid var(--rule-strong)}
-  .talk .vn{display:none}
-  .talk .at{display:inline;font-family:var(--serif);font-weight:400;color:var(--ink-soft)}
-  .row .when,.talk .yr{font-size:7.8pt;padding-top:1pt}
-  .row .what{font-size:9.6pt}
-  .row .detail{font-size:9.2pt;margin-top:0}
-  .row .what,.row .detail{display:inline}
-  .inline-list{font-size:9.6pt}
-  .inline-list li+li::before{margin:0 7pt}
-  .row .what+.detail::before{content:"  ·  ";white-space:pre;color:var(--ink-faint)}
-  .row .detail.topics::before{content:": "}
-  .row .where{font-size:7.8pt;margin-top:1pt}
-  .row ul.notes{margin-top:1pt}
-  .row ul.notes li{margin:0}
-  .talk .tt{font-size:9.6pt;line-height:1.3}
-  .talk .tt .ev{font-size:8.4pt;margin-bottom:0}
-  .talk .tt .co{font-size:7.4pt;display:inline;margin:0 0 0 5pt}
-  .talk .tt .co::before{content:"· "}
+  .intro{padding:0 0 1pt}
+  h1.name{font-size:28pt;margin:0 0 6pt}
+  .pos{font-size:10pt;margin:0 0 5pt}
+  ul.contact{font-size:8pt}
+  ul.contact li+li::before{margin:0 1em}
+  main section{padding-top:8.5pt}
+  .sec-head{margin:0 0 5pt;break-after:avoid}
+  .sec-title{font-size:14pt}
+  .group{margin-top:3pt}
+  .group h3{font-size:12pt;margin:4pt 0 2pt;break-after:avoid}
+  .group.lvl1 h4{font-size:11pt;margin:5pt 0 3pt;break-after:avoid}
+  .entries{gap:6pt;margin-top:2pt}
+  .entry,.row,.pub{break-inside:avoid}
+  ul.notes{margin-top:1pt;font-size:9.5pt}
+  ul.notes li{margin:0}
+  .rows{gap:1.4pt;margin-top:2pt}
+  .pubs{margin-top:3pt}
+  .pub{margin:0 0 3.5pt}
   a{text-decoration:none}
 }
 """
@@ -268,24 +265,33 @@ SCRIPT = """
 """
 
 # Fonts are served from the site itself (fonts/, see fonts/fonts.css); nothing loads from Google.
-FONT_LINKS = """<link rel="preload" href="../fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+FONT_LINKS = """<link rel="preload" href="../fonts/SourceSans3VF-Upright.ttf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/roboto-latin-100-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts/fonts.css">"""
+
+
+# Contact icons, after the Font Awesome ones in the old LaTeX CV (drawn here, no icon font).
+ICONS = {
+    "phone": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 1.5h8A2.5 2.5 0 0 1 18.5 4v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 20V4A2.5 2.5 0 0 1 8 1.5zM7.5 5v12.5h9V5zm4.5 14a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
+    "email": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h20v1.2l-10 6.4L2 6.7z"/><path d="M2 9.1l10 6.4 10-6.4v9.4H2z"/></svg>',
+    "web": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 11.2l1.3 1.5L4.5 11.3V21.5h6v-6h3v6h6V11.3l1.7 1.4 1.3-1.5z"/></svg>',
+    "orcid": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM7 9.4v8.6h1.9V9.4zm.95-3.6a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3zM10.7 9.4V18h3.1c2.6 0 4.3-1.8 4.3-4.3s-1.7-4.3-4.3-4.3zm1.9 1.7h1.1c1.5 0 2.5 1 2.5 2.6s-1 2.6-2.5 2.6h-1.1z"/></svg>',
+}
 
 
 def page(cv):
     c = cv["contact"]
     phone_href = "tel:" + re.sub(r"[^\d+]", "", c["phone"])
-    contact = (f'<li><a href="{phone_href}">{html.escape(c["phone"])}</a></li>'
-               f'<li><a href="mailto:{c["email"]}">{html.escape(c["email"])}</a></li>'
-               f'<li><a href="https://{c["website"]}">{html.escape(c["website"])}</a></li>')
+    contact = (f'<li><a href="{phone_href}">{ICONS["phone"]}{html.escape(c["phone"])}</a></li>'
+               f'<li><a href="mailto:{c["email"]}">{ICONS["email"]}{html.escape(c["email"])}</a></li>'
+               f'<li><a href="https://{c["website"]}">{ICONS["web"]}{html.escape(c["website"])}</a></li>')
     if c.get("orcid"):
-        contact += f'<li><a href="https://orcid.org/{c["orcid"]}">ORCID {html.escape(c["orcid"])}</a></li>'
+        contact += f'<li><a href="https://orcid.org/{c["orcid"]}">{ICONS["orcid"]}ORCID {html.escape(c["orcid"])}</a></li>'
     nav = "".join(f'<a href="#{s["id"]}">{html.escape(s.get("nav", plain(s["title"])))}</a>' for s in cv["sections"])
     sections = "".join(
-        f'<section id="{s["id"]}"><div class="wrap"><div class="sec-head"><span class="sec-num">{n:02d}</span>'
+        f'<section id="{s["id"]}"><div class="wrap"><div class="sec-head">'
         f'<h2 class="sec-title">{inline(s["title"])}</h2></div>{block(s)}</div></section>'
-        for n, s in enumerate(cv["sections"], 1))
+        for s in cv["sections"])
     name = plain(cv["name"])
     updated = html.escape(cv["updated"])
     year = re.search(r"\d{4}", cv["updated"]).group(0)
@@ -525,10 +531,25 @@ def print_pdf(page_html, cv):
     from playwright.sync_api import sync_playwright
     # Relative links resolve against the live site inside the PDF.
     printable = page_html.replace("<head>", f'<head>\n<base href="{SITE}/cv/">', 1)
-    footer = ('<div style="width:100%;padding:0 15mm;display:flex;justify-content:space-between;'
-              'font-family:monospace;font-size:7px;letter-spacing:0.05em;text-transform:uppercase;color:#8a8f98">'
-              f'<span>{html.escape(plain(cv["name"]))} · Curriculum Vitae · {html.escape(cv["updated"])}</span>'
-              '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
+    # In the PDF, Source Sans comes from Adobe's static fonts, which Chrome embeds as TrueType
+    # (it embeds the variable font the web page uses as Type 3, which some viewers draw poorly).
+    faces = "".join(
+        f'@font-face{{font-family:"Source Sans 3 Print";font-style:{st};font-weight:{wt};'
+        f'src:url({SITE}/fonts/SourceSans3-{nm}.ttf.woff2) format("woff2")}}'
+        for nm, wt, st in (("Light", 300, "normal"), ("LightIt", 300, "italic"), ("Regular", 400, "normal"),
+                           ("It", 400, "italic"), ("Semibold", 600, "normal"), ("SemiboldIt", 600, "italic"),
+                           ("Bold", 700, "normal")))
+    # Footer as in the old LaTeX CV: date | name · Curriculum Vitae | page, in small capitals.
+    # Chrome draws @page margin boxes with the page's fonts but without OpenType small caps,
+    # so the footer is set in smaller, spaced capitals instead.
+    box = ('font-family:"Source Sans 3 Print";font-size:6.6pt;letter-spacing:.06em;color:#000;'
+           'vertical-align:top;padding-top:4.8mm')
+    centre = f'{plain(cv["name"])}\\a0 \\a0 \\a0 ·\\a0 \\a0 \\a0 Curriculum Vitae'.upper()
+    foot = (f'@page{{size:A4;margin:19mm 19mm 21mm;'
+            f'@bottom-left{{content:"{plain(cv["updated"]).upper()}";{box}}}'
+            f'@bottom-center{{content:"{centre}";{box}}}'
+            f'@bottom-right{{content:counter(page);text-align:right;{box};font-size:7pt;letter-spacing:0}}}}')
+    printable = printable.replace("</head>", f'<style>{faces}:root{{--sans:"Source Sans 3 Print",sans-serif}}{foot}</style>\n</head>', 1)
     with tempfile.TemporaryDirectory() as tmp:
         src = pathlib.Path(tmp) / "cv.html"
         src.write_text(printable, encoding="utf-8")
@@ -551,9 +572,7 @@ def print_pdf(page_html, cv):
             pg.route(SITE + "/fonts/**", local)
             pg.goto(src.as_uri(), wait_until="networkidle")
             pg.evaluate("document.fonts.ready")
-            pg.pdf(path=str(OUT_PDF), format="A4", print_background=True,
-                   display_header_footer=True, header_template="<span></span>", footer_template=footer,
-                   margin={"top": "12mm", "bottom": "15mm", "left": "15mm", "right": "15mm"})
+            pg.pdf(path=str(OUT_PDF), print_background=True, prefer_css_page_size=True)
             browser.close()
 
 
