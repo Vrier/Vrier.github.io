@@ -163,6 +163,9 @@
     letter-spacing:-0.01em;color:var(--ink);margin-bottom:3px;}
   .talk .tt .co{font-style:normal;font-family:var(--mono);font-size:0.75rem;color:var(--ink-faint);display:block;margin-top:4px;}
   .talk .vn{font-family:var(--mono);font-size:0.75rem;color:var(--ink-soft);letter-spacing:0.01em;text-align:right;}
+  .talks-more{margin:0;padding-top:18px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:0.8rem;}
+  .talks-more a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);}
+  .talks-more a:hover{text-decoration-color:var(--accent);}
   /* ---- short cv (section 07; generated from cv/cv.yml) ---- */
   .cvs{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,5vw,64px);margin-bottom:46px;}
   .cvs h3{font-family:var(--mono);font-weight:400;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);
@@ -517,10 +520,7 @@
       <div class="about-grid">
         <div class="prose">
           <p data-kw="formal-semantics">I completed my <a href="files/TSPhD.pdf" target="_blank" rel="noopener">PhD</a> in Linguistics at the University of Edinburgh in 2023, under the supervision of Robert Truswell, Bryan Pickel, and Wataru Uegaki. Before starting a fellowship at Trinity College Dublin, I was a Lecturer in Semantics at Queen Mary University of London.</p>
-          <p data-kw="formal-semantics syntax-semantics philosophy-of-language grammar-cognition clausal-embedding argument-structure">My work focuses on formal semantics, with particular attention to the syntax–semantics interface, the connections between linguistic theory and philosophy of language, and the relationship between grammar and cognition. I explore the semantics of finite clausal embedding and argument structure, aiming to give a unified explanation of their entailment patterns and alternations.</p>
-          <p data-kw="clausal-embedding">I am developing <strong>DACE</strong> (the <em>Dictionary of Alternations in Clause Embedding</em>), an online resource mapping the alternation patterns of clause-embedding predicates, initially with a focus on English.</p>
-          <p data-kw="bayesian-pragmatics compositionality type-theory">I am also currently interested in Bayesian models of communication in the Rational Speech Act tradition and, together with <a href="https://faustocarcassi.com/" target="_blank" rel="noopener">Fausto Carcassi</a>, in universals of semantic composition.</p>
-          <p data-kw="formal-semantics compositionality type-theory">I have also developed several tools and resources for teaching formal semantics, most significantly <a href="#compose">COMPOSE</a> (Compositional Meaning Practice and Online Semantics Engine), which you can view below.</p>
+          <p data-kw="formal-semantics syntax-semantics philosophy-of-language grammar-cognition clausal-embedding argument-structure bayesian-pragmatics">My work focuses on formal semantics, with particular attention to the syntax–semantics interface, the connections between linguistic theory and philosophy of language, and the relationship between grammar and cognition. I explore the semantics of finite clausal embedding and argument structure, aiming to give a unified explanation of their entailment patterns and alternations. I am also interested in Bayesian models of communication in the Rational Speech Act tradition.</p>
         </div>
         <div class="aside">
           <div class="blk">
@@ -560,7 +560,7 @@
       <div class="sec-head">
         <h2 class="sec-title">Research</h2>
       </div>
-      <p class="res-lede" data-kw="formal-semantics clausal-embedding syntax-semantics philosophy-of-language grammar-cognition">My primary research aims to give a formally explicit account of how <em>clauses</em> contribute to meaning, working in the interface of semantics, syntax, philosophy of language and the study of cognition.</p>
+      <p class="res-lede" data-kw="formal-semantics clausal-embedding syntax-semantics philosophy-of-language grammar-cognition">My primary research aims to give a formally explicit account of how <em>clauses</em> contribute to meaning, working at the interface of semantics, syntax, philosophy of language and the study of cognition.</p>
       <div class="projects">
         <div class="proj" data-kw="formal-semantics clausal-embedding syntax-semantics argument-structure">
           <div class="pn">→ 01</div>
@@ -760,21 +760,9 @@
         <div class="talk" data-kw="formal-semantics clausal-embedding syntax-semantics"><div class="yr">2026</div><div class="tt"><span class="ev">The Nature and Objects of Thought and Assertion</span><em>Nominal and Clausal Relationships</em></div><div class="vn">The University of Glasgow</div></div>
         <div class="talk" data-kw="formal-semantics compositionality"><div class="yr">2025</div><div class="tt"><span class="ev">Fourth International Conference on Formal Approaches to Meaning in Chinese</span><em>A Compositional Analysis of Mandarin Chinese Experiential Marker -Guo</em><span class="co">with Nan Wang and Fausto Carcassi</span></div><div class="vn">University of Hong Kong</div></div>
         <div class="talk" data-kw="formal-semantics clausal-embedding philosophy-of-language"><div class="yr">2025</div><div class="tt"><span class="ev">University of Alberta Philosophy Colloquium Series</span><em>Why Propositional Attitude Reports are neither Propositional, Attitudes, nor Reports</em></div><div class="vn">University of Alberta</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding"><div class="yr">2025</div><div class="tt"><span class="ev">TRISS Seminar Series</span><em>How (not) to embed a clause: Evidence from semantic puzzles</em></div><div class="vn">Trinity College Dublin</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding presupposition"><div class="yr">2024</div><div class="tt"><span class="ev">London Semantics Day</span><em>The Communicative Factive Gap and the Landscape of Clausal Embedding</em></div><div class="vn">University of London</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding syntax-semantics"><div class="yr">2023</div><div class="tt"><span class="ev">Syntax and Semantics Research Group</span><em>Identity and Content for CPs in Copulars and Appositions</em></div><div class="vn">Queen Mary University of London</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding compositionality syntax-semantics"><div class="yr">2023</div><div class="tt"><span class="ev">Language Lunch</span><em>Two Pathways for Composition of Clauses</em></div><div class="vn">Queen Mary University of London</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding philosophy-of-language"><div class="yr">2023</div><div class="tt"><span class="ev">Philosophy WiP</span><em>What do we think? Propositional Objects and Strategies for Clausal Embedding</em></div><div class="vn">The University of Edinburgh</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding compositionality syntax-semantics"><div class="yr">2022</div><div class="tt"><span class="ev">Edinburgh Meaning Sciences Group</span><em>Two Strategies for Composing CPs in English: Restriction and Saturation for Propositions and Facts</em></div><div class="vn">The University of Edinburgh</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding philosophy-of-language"><div class="yr">2020</div><div class="tt"><span class="ev">Philosophy WiP</span><em>Propositional Attitudes without Propositions</em></div><div class="vn">The University of Edinburgh</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding"><div class="yr">2019</div><div class="tt"><span class="ev">London Semantics Symposium</span><em>The semantics of embedded wh-questions</em></div><div class="vn">UCL</div></div>
-        <div class="talk" data-kw="formal-semantics syntax-semantics"><div class="yr">2019</div><div class="tt"><span class="ev">Sem<sub>i</sub>circle Conference</span><em>Categorising Content Nouns: Semantic and Syntactic Classes</em></div><div class="vn">The University of Edinburgh</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding syntax-semantics argument-structure"><div class="yr">2018</div><div class="tt"><span class="ev">London Semantics Day</span><em>‘Explain’ing Clausal and Nominal Complementation</em></div><div class="vn">Queen Mary University of London</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding argument-structure"><div class="yr">2018</div><div class="tt"><span class="ev">Sem<sub>i</sub>circle PhD Talks</span><em>Entailment Patterns with Clause Embedding Verbs</em></div><div class="vn">The University of Edinburgh</div></div>
-        <div class="talk" data-kw="formal-semantics clausal-embedding argument-structure"><div class="yr">2018</div><div class="tt"><span class="ev">Edinburgh Graduate Conference in Linguistics</span><em>Explaining ‘Explain’</em></div><div class="vn">The University of Edinburgh</div></div>
-        <div class="talk" data-kw="presupposition philosophy-of-language"><div class="yr">2015</div><div class="tt"><span class="ev">Durham Undergraduate Philosophy Conference</span><em>Truth Value Gaps and Truth Eliminativism</em></div><div class="vn">Durham University</div></div>
 <!-- cv:talks end -->
       </div>
+      <p class="talks-more"><a href="cv/#presentations">All talks, on the CV page →</a></p>
     </div>
   </section>
 

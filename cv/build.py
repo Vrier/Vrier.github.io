@@ -521,7 +521,7 @@ def update_homepage(cv):
     page_html = HOME.read_text(encoding="utf-8")
     check_keywords(cv, page_html)
     page_html = fill(page_html, "teaching", home_teaching(cv))
-    page_html = fill(page_html, "talks", home_talks(by_id[cv["homepage"]["talks"]]["items"]))
+    page_html = fill(page_html, "talks", home_talks(by_id[cv["homepage"]["talks"]]["items"][:cv["homepage"].get("talks_shown")]))
     page_html = fill(page_html, "summary", home_summary(cv))
     HOME.write_text(page_html, encoding="utf-8")
 

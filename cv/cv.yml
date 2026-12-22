@@ -26,7 +26,8 @@ homepage:
     - - employment
       - {section: teaching, group: "Summer Schools", title: "Summer School Teaching"}
       - {section: reviewing, group: "Reviewer"}
-  talks: presentations      # the Talks list in section 05
+  talks: presentations      # the Talks section, newest first as listed below
+  talks_shown: 5            # how many talks the homepage lists; it links to the CV page for the rest
   teaching:                 # section 03, built from the teaching section below
     institutions:           # one row each; `name` is a group under Lecturing
       - name: "Trinity College Dublin"
