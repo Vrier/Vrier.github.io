@@ -66,7 +66,8 @@ def row(item):
     """A dated line, as the old LaTeX CV's cvhonor: date | **title**, detail | place."""
     text = f'<span class="what">{inline(item["what"])}</span>' if item.get("what") else ""
     if item.get("detail"):
-        text += f'<span class="sep">,</span> <span class="detail">{inline(item["detail"])}</span>'
+        sep = html.escape(item.get("sep", ","))
+        text += f'<span class="sep">{sep}</span> <span class="detail">{inline(item["detail"])}</span>'
     if item.get("topics"):
         text += f'<span class="topics">{" · ".join(inline(t) for t in item["topics"])}</span>'
     if item.get("notes"):

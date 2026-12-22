@@ -312,6 +312,9 @@
   .cmpv-cta{background:var(--accent-soft);}
   .cmpv-cta:hover{background:oklch(0.92 0.045 45);}
   .cmp-col-demo{align-self:stretch;min-height:520px;border:1px solid var(--rule);overflow:hidden;}
+  .cmp-more{margin:16px 0 0;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.03em;color:var(--ink-faint);}
+  .cmp-more a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--rule-strong);display:inline-block;padding:4px 0;}
+  .cmp-more a:hover{text-decoration-color:var(--accent);}
   .cmp-iframe{width:100%;height:100%;border:0;display:block;}
 
   /* ---- research stat anchor ---- */
@@ -619,23 +622,27 @@
       </div>
       <div class="cmp-grid" data-kw="formal-semantics compositionality type-theory">
         <div class="cmp-col-text">
-          <p class="cmp-intro">An interactive tool for practising compositional semantics inspired by the <a href="http://lambdacalculator.com/" target="_blank" rel="noopener">Lambda Calculator</a> (Champollion, Tauberer &amp; Romero). It allows you to build exercises by assigning lexical denotations and syntactic trees and having students work through the derivation compositionally. It currently supports Function Application, Predicate Modification, Intensional Function Application, Quantifier Raising and Various Type-Shifting Mechanisms. It is now hosted as a free service at <a href="https://compose.tstephen.com" target="_blank" rel="noopener">compose.tstephen.com</a>, with a built-in worksheet library and a live editor for authoring your own problem sets.</p>
+          <p class="cmp-intro">An online tool for practising compositional semantics, written in homage to the <a href="http://lambdacalculator.com/" target="_blank" rel="noopener">Lambda Calculator</a> (Champollion, Tauberer &amp; Romero). Each exercise is a syntactic tree. Students compose its meaning from the bottom up, choosing a rule at each node and typing the result, until the root gives the truth conditions. Denotations are typed λ&#8209;terms, and answers are graded by meaning: any α-, β- or η-equivalent answer is accepted. The rules include Function Application, Predicate Modification, Predicate Abstraction, Intensional Function Application and Quantifier Raising, with Partee's (1986) type-shifts. Free at <a href="https://compose.tstephen.com" target="_blank" rel="noopener">compose.tstephen.com</a>, with nothing to install and no account needed. The worksheet library opens with six-character codes, typed into the app or carried by a link.</p>
           <div class="cmp-versions">
             <a class="cmpv" style="--c:oklch(0.75 0.12 75);--cs:oklch(0.955 0.035 80);--cd:oklch(0.45 0.09 65);" href="https://compose.tstephen.com" target="_blank" rel="noopener">
               <div class="cmpv-head"><span class="cmpv-name">Try it</span><span class="cmpv-path">compose.tstephen.com</span></div>
-              <p class="cmpv-desc">Open the app with a short demo set. Nothing to install or load.</p>
+              <p class="cmpv-desc">Opens with a sample worksheet.</p>
             </a>
-            <a class="cmpv" style="--c:oklch(0.65 0.09 185);--cs:oklch(0.955 0.028 185);--cd:oklch(0.38 0.06 195);" href="https://compose.tstephen.com/cc/" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Coppock &amp; Champollion</span><span class="cmpv-path">/cc</span></div>
-              <p class="cmpv-desc">The worksheet library for <em>Invitation to Formal Semantics</em> (§6–§13), whole book or single chapters (<code>/cc/ch7</code>, …).</p>
+            <a class="cmpv" style="--c:oklch(0.65 0.09 185);--cs:oklch(0.955 0.028 185);--cd:oklch(0.38 0.06 195);" href="https://compose.tstephen.com/?code=KT6WF4" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Coppock &amp; Champollion</span><span class="cmpv-path">Code KT6WF4</span></div>
+              <p class="cmpv-desc">Worksheets for <em>Invitation to Formal Semantics</em>, <span style="white-space:nowrap">§6–§13</span>.</p>
             </a>
-            <a class="cmpv" style="--c:oklch(0.6 0.09 255);--cs:oklch(0.945 0.02 250);--cd:oklch(0.36 0.05 255);" href="https://compose.tstephen.com/hk/" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Heim &amp; Kratzer</span><span class="cmpv-path">/hk</span></div>
-              <p class="cmpv-desc">Worksheets tracking <em>Semantics in Generative Grammar</em>, whole book or per chapter.</p>
+            <a class="cmpv" style="--c:oklch(0.6 0.09 255);--cs:oklch(0.945 0.02 250);--cd:oklch(0.36 0.05 255);" href="https://compose.tstephen.com/?code=CETGZ4" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Heim &amp; Kratzer</span><span class="cmpv-path">Code CETGZ4</span></div>
+              <p class="cmpv-desc">Worksheets for <em>Semantics in Generative Grammar</em>.</p>
             </a>
-            <a class="cmpv" style="--c:oklch(0.6 0.1 330);--cs:oklch(0.955 0.025 330);--cd:oklch(0.4 0.07 330);" href="https://compose.tstephen.com/papers/" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Classic papers</span><span class="cmpv-path">/papers</span></div>
-              <p class="cmpv-desc">Capstone sets after Partee 1986 and Montague's PTQ.</p>
+            <a class="cmpv" style="--c:oklch(0.62 0.1 145);--cs:oklch(0.955 0.03 145);--cd:oklch(0.38 0.07 150);" href="https://compose.tstephen.com/?code=JEF75G" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Altshuler, Parsons &amp; Schwarzschild</span><span class="cmpv-path">Code JEF75G</span></div>
+              <p class="cmpv-desc">Chapters 3–5 of <em>A Course in Semantics</em>, in the book's own system of translation into logic.</p>
+            </a>
+            <a class="cmpv" style="--c:oklch(0.6 0.1 330);--cs:oklch(0.955 0.025 330);--cd:oklch(0.4 0.07 330);" href="https://compose.tstephen.com/?code=QIPYVM" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Classic papers</span><span class="cmpv-path">Code QIPYVM</span></div>
+              <p class="cmpv-desc">Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981 and Link 1983.</p>
             </a>
           </div>
         </div>
@@ -644,15 +651,16 @@
         </div>
       </div>
       <div class="cmp-author">
-        <a class="cmpv" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/editor/" target="_blank" rel="noopener">
-          <div class="cmpv-head"><span class="cmpv-name">Editor sandbox</span><span class="cmpv-path">/editor</span></div>
-          <p class="cmpv-desc">Author worksheets in the full live-validated editor and export them as JSON. No account needed.</p>
+        <a class="cmpv" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/?editor=1" target="_blank" rel="noopener">
+          <div class="cmpv-head"><span class="cmpv-name">Editor</span><span class="cmpv-path">No account</span></div>
+          <p class="cmpv-desc">Write or adapt worksheets with live validation and download them as <code>.compose.json</code> files. Any built-in worksheet works as a template.</p>
         </a>
-        <a class="cmpv cmpv-cta" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/dash/" target="_blank" rel="noopener">
-          <div class="cmpv-head"><span class="cmpv-name">For instructors</span><span class="cmpv-path">/dash</span></div>
-          <p class="cmpv-desc">Host your own problem sets for students: QR handouts, live edits, practice and assessment modes. Registration by invite code.</p>
+        <a class="cmpv cmpv-cta" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/guide/" target="_blank" rel="noopener">
+          <div class="cmpv-head"><span class="cmpv-name">For instructors</span><span class="cmpv-path">/guide</span></div>
+          <p class="cmpv-desc">Host your own version for a class, choose what students see and give them its code. Progress syncs to their accounts, and edits reach them straight away. Instructor accounts by invite code.</p>
         </a>
       </div>
+      <p class="cmp-more"><a href="https://compose.tstephen.com/help/" target="_blank" rel="noopener">Student help</a> · <a href="https://compose.tstephen.com/files/" target="_blank" rel="noopener">Every worksheet as a file</a> · <a href="https://compose.tstephen.com/about/" target="_blank" rel="noopener">How to cite</a></p>
     </div>
   </section>
 

@@ -3,7 +3,7 @@
 #
 # Edit this file, then rebuild both from the repo root:
 #   python3 cv/build.py
-# (needs Python 3 with PyYAML and Playwright; Claude sessions have both).
+# (needs Python 3 with PyYAML and Playwright, and Google Chrome for the PDF).
 #
 # In any text: *italic*, **bold**, ~subscript~ and [link text](url).
 # Links that start with / point into this site, e.g. /files/TSPhD.pdf.
@@ -191,7 +191,8 @@ sections:
           - when: "2023-2024"
             what: "2x Undergraduate Final Year Dissertation *QMUL*"
           - what: "Further study"
-            detail: "Supervised students, with my recommendation letters, have gone on to PhD and Masters programmes at Oxford, Harvard, MIT, UCL and Edinburgh"
+            sep: ":"
+            detail: "supervised students have gone on to PhD and Masters programmes at Oxford, Harvard, MIT, UCL and Edinburgh"
       - title: "Summer Schools"
         items:
           - when: "2026"
