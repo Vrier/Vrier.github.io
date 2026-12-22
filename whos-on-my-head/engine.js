@@ -91,8 +91,10 @@
     const temper = (p, T, ok = () => true) => norm(p.map((x, i) => ok(i) ? x ** (1 / T) : 0));
     const draw = p => { let u = Math.random(), last = 0; for (let i = 0; i < N; i++) if (p[i] > 0) { last = i; if ((u -= p[i]) < 0) return i; } return last; };
     const entropy = p => { let H = 0; for (const x of p) if (x > 0) H -= x * lg(x); return H; };
+    // the chance of a yes to every question, for someone who believes p
+    const share = p => { const y = new Float64Array(M); for (let i = 0; i < N; i++) if (p[i] > 0) for (const j of lists[i]) y[j] += p[i]; YES.forEach((Y, j) => { if (Y) for (let i = 0; i < N; i++) y[j] += p[i] * Y[i]; }); return y; };
     const size = j => bits[j].reduce((t, v) => { for (; v; v &= v - 1) t++; return t; }, 0);               // how many players it is true of
     const used = players.flatMap((p, i) => p.used ? [i] : []);
-    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, temper, draw, used, size};
+    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, temper, draw, used, size, share};
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
