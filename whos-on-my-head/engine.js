@@ -88,7 +88,8 @@
       return norm(p.map((x, i) => { const y = chance(k, i), s = YES[k] ? S0 + S1 * y * (1 - y) : S2; return x * ({y: (1 - s) * y, n: (1 - s) * (1 - y), s: s * y, t: s * (1 - y)})[a]; }));
     }
     const entropy = p => { let H = 0; for (const x of p) if (x > 0) H -= x * lg(x); return H; };
+    const size = j => bits[j].reduce((t, v) => { for (; v; v &= v - 1) t++; return t; }, 0);               // how many players it is true of
     const used = players.flatMap((p, i) => p.used ? [i] : []);
-    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, used};
+    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, used, size};
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
