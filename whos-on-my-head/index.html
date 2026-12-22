@@ -146,7 +146,7 @@ dialog .main{width:100%;margin-top:18px}
 <h3>Which players are dealt</h3>
 <p>When you play against the program, both footballers are drawn at random from the priors, the second one given the first. The setting for obscurity is a temperature: the priors are raised to the power 1/<i>T</i>, with <i>T</i> running from 0.5 for famous players, through 1 for the kind of player used on the podcast, to 3 for very obscure ones. The program starts from the same adjusted probabilities, so it knows as much about the deal as you do.</p>
 <h3>Shared games</h3>
-<p>Sharing is off unless you turn it on under Settings, and turning it off again stops it straight away. While it is on, when a game you play against the program or with its help ends, the page sends the two footballers, the questions and answers in order, who went first, the result and the settings to a server run by Thomas Stephen. They are used to improve the program and may be used in research. The time is added when a game arrives. Only he can read the games, though he may publish results based on them.</p>
+<p>Sharing is off unless you turn it on under Settings, and turning it off again stops it straight away. While it is on, when a game you play against the program or with its help ends, the page sends the two footballers, the questions and answers in order, who went first, the result, the settings and whether you opened “Who it thinks you are” to a server run by Thomas Stephen. They are used to improve the program and may be used in research. The time is added when a game arrives. Only he can read the games, though he may publish results based on them.</p>
 <p>No name, account or cookie goes with a game, nothing you type is sent, and nothing links one of your games to another. This also means that a game can't be picked out and deleted once it has been sent. As with any website, the server keeps a log of requests, with network addresses, for about five days.</p>
 <h3>Visits</h3>
 <p>Visits to this page are counted from the web server's log, which keeps the time, the browser, the website that linked here and the network address with its last part removed. Each entry is deleted after 90 days. No cookies are used.</p>
@@ -172,7 +172,7 @@ const WORD = {y: "Yes", n: "No", s: "Sort of, more yes", t: "Sort of, more no", 
 // Shared games: where they go (empty in a copy that cannot send them) and the version of players.json and questions.json that their numbers refer to. Change DATA whenever either file changes.
 const GAMES = "https://compose.tstephen.com/api/whos/games", DATA = "2026-12-22";
 // mode: play, help or watch. card: the player it can see. mine: the player on its own head, if known. log: its questions. yours: your questions, in play mode.
-const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false, share: false, began: "unknown", gid: "", sent: ""}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
+const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false, share: false, began: "unknown", gid: "", sent: "", hint: false}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
 const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(k))}; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let E, S = blank(), setting = read(SET, {repeats: false, temp: 2, only: "all", first: "turns", share: false}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
 // The stand: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
@@ -259,11 +259,12 @@ function why(i) {                                                      // where 
   return `Before the first question he was ${place(start, i)}. ` + (no ? `It guessed him in question ${no}, and you said no.` : `After ${count(S.log.length)} he was ${place(p, i)}. ` + (differ(i).length ? "" : "None of your yes or no answers disagree with its database, so it only needed more time."));
 }
 const differ = who => S.log.filter(([kind, k, a]) => kind === "ask" && (a === "y" || a === "n") && (E.chance(k, who) > .5) !== (a === "y"));
-const show = () => { replay(); send(); keep(); draw(); scrollTo(0, 0); step(); };
+const peeked = () => { if ($("about-you").open && !$("about-you").hidden && S.mode === "play" && !over && !S.hint) { S.hint = true; keep(); } };      // for shared games: a player who saw its prediction had help
+const show = () => { replay(); peeked(); send(); keep(); draw(); scrollTo(0, 0); step(); };
 function send() {                                                       // a finished game, if sharing was on when it started and still is
   if (!GAMES || !over || !S.share || !setting.share || S.mode === "watch" || !S.log.length && !S.yours.length) return;
   const last = S.log[S.log.length - 1], result = S.mode === "play" ? S.end : last && last[0] === "guess" && last[2] === "y" ? "found" : S.truth >= 0 ? "told" : "gave_up";
-  const game = {card: S.card, mine: S.mine, truth: S.truth, first: S.began, temp: S.temp, only: S.only, repeats: S.repeats, log: S.log, yours: S.yours}, now = result + JSON.stringify(game);
+  const game = {card: S.card, mine: S.mine, truth: S.truth, first: S.began, temp: S.temp, only: S.only, repeats: S.repeats, hint: S.mode === "play" ? S.hint : null, log: S.log, yours: S.yours}, now = result + JSON.stringify(game);
   if (S.sent === now) return; S.sent = now;
   if (!S.gid) S.gid = Array.from(crypto.getRandomValues(new Uint8Array(20)), x => (x % 36).toString(36)).join("");       // new for each game, so that a changed ending replaces the first
   fetch(GAMES, {method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer", headers: {"Content-Type": "application/json"}, body: JSON.stringify({gid: S.gid, mode: S.mode, result, data: DATA, game})}).catch(() => {});
@@ -338,6 +339,7 @@ $("yours").addEventListener("input", hits); $("yours").addEventListener("keydown
 $("hits").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) put(b.dataset.kind, +b.dataset.k); });
 $("peek").addEventListener("click", () => { const c = E.chance(opts[at][2], S.mine); $("hint").hidden = false; $("hint").textContent = `Its database says ${c > .65 ? "yes" : c < .35 ? "no" : "it's borderline"} for ${name(S.mine)} (${pc(c)} chance of a yes).`; });
 $("deal").addEventListener("click", () => deal(S.turn));
+$("about-you").addEventListener("toggle", peeked);
 $("quit").addEventListener("click", () => { finish("quit"); show(); });
 $("other").addEventListener("click", () => { const h = $("others").hidden; $("truth").hidden = true; $("others").hidden = !h; $("other").setAttribute("aria-expanded", String(h)); });
 $("others").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { at = +b.dataset.i; draw(); } });
