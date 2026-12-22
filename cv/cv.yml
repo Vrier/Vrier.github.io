@@ -329,7 +329,7 @@ sections:
         where: "University of London"
       - when: "2023"
         event: "Syntax and Semantics Research Group"
-        title: "Identity and Content for CPs in Copulars and Appositions"
+        title: "Identity and Content for CPs in Copulas and Appositions"
         kw: [formal-semantics, clausal-embedding, syntax-semantics]
         where: "Queen Mary University of London"
       - when: "2023"
