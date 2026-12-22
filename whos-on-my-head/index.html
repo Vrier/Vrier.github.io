@@ -87,6 +87,7 @@ dialog .main{width:100%;margin-top:18px}
 #others{list-style:none;margin:4px 0 0;padding:0}#others button{width:100%;text-align:start;display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-weight:600}
 #hits{margin:8px 0 4px;background:var(--card);border-radius:5px;overflow:hidden}#hits button{display:block;width:100%;text-align:start;font-weight:600;border:0;border-radius:0;border-bottom:1px solid var(--bar);padding:11px 14px}#hits button:last-child{border-bottom:0}#hits p{margin:0;padding:12px 14px}#seen{margin:10px 0 0}#top{align-items:baseline}#top .link{padding:0;min-height:44px}#top p{margin:0;line-height:44px}#hint{margin:2px 0 10px}
 .likely{display:grid;gap:5px}.likely div{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:6px;overflow:hidden;isolation:isolate}.likely i{position:absolute;inset:0 auto 0 0;background:var(--bar);z-index:-1;border-radius:6px}
+#tip-ask{width:100%;text-align:start}#tip-ask:disabled{opacity:1;border-color:var(--bar);cursor:default}#tip-odds{font-size:15px;margin:6px 0 0}#tip h2{margin-top:20px}
 .log{margin:0;padding:0;list-style:none}.log li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--bar)}.log b{flex:none;align-self:center;font-size:15px;line-height:1.2;padding:4px 10px;border:2px solid var(--fill);border-radius:4px;max-width:45%}.log b.y{background:var(--fill);color:var(--on)}
 #sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.side{border:2px solid var(--bar);border-radius:6px;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;transition:background .25s,color .25s}.side p{margin:0;line-height:1.25}.side p:first-child{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.side .n{font-size:15px;margin-top:auto}
 .side.now{background:var(--fill);border-color:var(--fill);color:var(--on)}.held{background:var(--card);color:var(--ink);font:800 21px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;padding:12px 8px;min-height:62px;display:grid;place-items:center;text-align:center;border-radius:3px;transform:rotate(-1.6deg);box-shadow:2px 3px 0 #0003;overflow-wrap:anywhere}#side-it .held{transform:rotate(1.4deg)}.held.un{font-size:34px}
@@ -121,7 +122,8 @@ dialog .main{width:100%;margin-top:18px}
   <div id="differ" hidden><h2>Answers that differ from the database</h2><p id="differs"></p></div>
   <div id="mine-past" hidden><h2>Your questions</h2><ol id="mine-log" class="log"></ol></div>
   <details id="about-you" hidden><summary>Who it thinks you are</summary>
-    <h2 id="you-left"></h2><div id="you-likely" class="likely"></div></details>
+    <h2 id="you-left"></h2><div id="you-likely" class="likely"></div>
+    <div id="tip"><h2>Best question</h2><button type="button" id="tip-ask"></button><p id="tip-odds"></p></div></details>
   <details id="inside" open><summary>Who it thinks it is</summary>
     <h2 id="left"></h2><div id="likely" class="likely"></div>
     <h2 id="past-h">Asked so far</h2><ol id="log" class="log"></ol></details>
@@ -209,6 +211,15 @@ function likely(id, q) {
   $(id + "left").textContent = `Most likely, with ${E.entropy(q).toFixed(1)} bits to go`;
   $(id + "likely").innerHTML = top.map(i => `<div><i style="width:${100 * q[i] / q[top[0]]}%"></i><span>${esc(name(i))}</span><span>${pc(q[i])}</span></div>`).join("");
 }
+let tip = null, turn = 0;
+function advise() {                                                    // who you could be, and what it would ask in your place; the question is worked out only while the panel is open
+  const mine = ++turn; tip = null; if ($("about-you").hidden) return;
+  const q = yours(), can = !$("composer").hidden; likely("you-", q); $("tip-ask").textContent = "Working it out"; $("tip-ask").disabled = true; $("tip-odds").textContent = "\u00a0"; $("tip").hidden = over && S.extra !== "on"; if ($("tip").hidden || !$("about-you").open) return;
+    setTimeout(() => {                                                   // after the page has been drawn: this takes a moment on a phone
+    if (mine !== turn) return; tip = E.think(q, new Set(S.yours.flatMap(([kind, k]) => kind === "ask" ? [k] : [])))[0];
+    $("tip-ask").textContent = say(tip[1], tip[2]); $("tip-ask").disabled = !can; $("tip-odds").textContent = `Chance of a yes: ${pc(tip[3])}.${can ? " Tap it to ask." : ""}`;
+  }, 30);
+}
 const list = (id, rows) => $(id).innerHTML = rows.map(([kind, k, a], i) => `<li><span>${i + 1}. ${esc(say(kind, k))}</span><b class="${a}">${WORD[a]}</b></li>`).reverse().join("");
 const count = n => `${n} question${n === 1 ? "" : "s"}`, STAND = {y: "YES", n: "NO", s: "SORTA", t: "SORTA"};
 function side(id, now, note, held, n) { const e = $(id), h = e.querySelector(".held"); e.classList.toggle("now", now); e.querySelector("span").textContent = note; h.textContent = held; h.classList.toggle("un", held === "?"); e.querySelector(".n").textContent = count(n); }
@@ -236,7 +247,7 @@ function draw() {
   $("others").innerHTML = opts.slice(0, 8).map((x, i) => i === at ? "" : `<li><button data-i="${i}"><span>${esc(say(x[1], x[2]))}</span><span>${pc(x[3])}</span></button></li>`).join("");
   $("inside").classList.toggle("flat", !play); if (!play) $("inside").open = true; $("inside").hidden = play && !n;
   $("left").hidden = $("likely").hidden = got; likely("", p);
-  $("about-you").hidden = !play || !S.yours.length || S.end === "you" || found; if (!$("about-you").hidden) likely("you-", yours());
+  $("about-you").hidden = !play || !S.yours.length || S.end === "you" || found; if (!$("about-you").hidden) advise();
   $("mine-past").hidden = !done || !S.yours.length; list("mine-log", S.yours); $("facts").hidden = !you && !reveal || !S.yours.length; $("facts").innerHTML = S.yours.map(([kind, k, a]) => `<span class="${a}">${esc(fact(kind, k, a))}</span>`).join(""); $("past-h").hidden = !n; $("past-h").textContent = play ? "Its questions" : "Asked so far"; list("log", S.log); $("copy").hidden = !n && !S.yours.length; $("copy").textContent = "Copy this game";
   $("was").hidden = S.mode !== "help" || !n || won || S.truth >= 0; $("truth").hidden = true; $("was").setAttribute("aria-expanded", "false"); $("why").hidden = S.truth < 0; if (S.truth >= 0) $("whys").textContent = why(S.truth);
   const who = won ? last[1] : S.truth >= 0 ? S.truth : done ? S.mine : -1, bad = who >= 0 ? differ(who) : []; $("differ").hidden = !bad.length; $("differs").textContent = bad.map(([, k, a]) => `${say("ask", k)} You said ${WORD[a].toLowerCase()}, and it expected ${E.chance(k, who) > .5 ? "yes" : "no"} (${pc(E.chance(k, who))} chance of a yes).`).join(" ");
@@ -342,7 +353,8 @@ $("yours").addEventListener("input", hits); $("yours").addEventListener("keydown
 $("hits").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) put(b.dataset.kind, +b.dataset.k); });
 $("peek").addEventListener("click", () => { const c = E.chance(opts[at][2], S.mine); $("hint").hidden = false; $("hint").textContent = E.unknown(opts[at][2], S.mine) ? `Its database has no value for ${name(S.mine)}.` : `Its database says ${c > .65 ? "yes" : c < .35 ? "no" : "it's borderline"} for ${name(S.mine)} (${pc(c)} chance of a yes).`; });
 $("deal").addEventListener("click", () => deal(S.turn));
-$("about-you").addEventListener("toggle", peeked);
+$("about-you").addEventListener("toggle", () => { peeked(); if (E && S.on) advise(); });
+$("tip-ask").addEventListener("click", () => { if (tip && !$("composer").hidden) put(tip[1], tip[2]); });
 $("quit").addEventListener("click", () => { S.reveal = false; if (lost()) S.extra = "shown"; else finish("quit"); show(); });
 $("other").addEventListener("click", () => { const h = $("others").hidden; $("truth").hidden = true; $("others").hidden = !h; $("other").setAttribute("aria-expanded", String(h)); });
 $("others").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { at = +b.dataset.i; draw(); } });
