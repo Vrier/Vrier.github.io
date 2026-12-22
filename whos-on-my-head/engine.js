@@ -1,6 +1,6 @@
 // The engine for Who's on my head?, a JavaScript version of the Python program. engine(players, questions) returns the functions the page uses.
 (root => {
-  const K = {"sort_rate": [0.01, 0.9021875000000004, 0.005, 0.025], "pair_weights": [-0.4331416673927827, 0.8139649934110881, -0.2839735761018286, 0.1781167266637447], "value": [1.6768580907449238, 1.1652416847616596, -1.9368061807660306, 0.00033011172312913395, 1.38659975927237, 0.16277776400491162, -1.012649548536545]};
+  const K = {"sort_rate": [0.01, 0.9021875000000004, 0.005, 0.025], "pair_weights": [-0.4185393254480365, 0.7946582635114244, -0.27790089217488334, 0.17925129014908234], "value": [1.6768580907449238, 1.1652416847616596, -1.9368061807660306, 0.00033011172312913395, 1.38659975927237, 0.16277776400491162, -1.012649548536545]};
   const [S0, S1, S2, WRONG] = K.sort_rate, REPEAT = 0.05, lg = Math.log2;
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const fold = s => s.toLowerCase().replace(/[øđłßı]/g, c => ({ø: "o", đ: "d", ł: "l", ß: "ss", ı: "i"})[c]).normalize("NFKD").replace(/\p{M}/gu, "").trim();
@@ -9,13 +9,14 @@
     const N = players.length, M = questions.length, bits = questions.map(q => bytes(q.yes)), folded = players.map(p => fold(p.name));
     const has = (j, i) => bits[j][i >> 3] >> (7 - (i & 7)) & 1;
     // Most questions have a plain yes or no for every player; the fuzzy ones have their own chance of a yes for each player.
-    const YES = questions.map(q => q.chance ? Float64Array.from(bytes(q.chance), c => Math.min(1 - WRONG, Math.max(WRONG, c / 255))) : null);
+    const YES = questions.map(q => q.chance ? Float64Array.from(bytes(q.chance), c => c ? Math.min(1 - WRONG, Math.max(WRONG, c / 255)) : .5) : null);
     const ans = (y, s) => [(1 - s) * y, (1 - s) * (1 - y), s];                  // yes, no, sort of
     const T = ans(1 - WRONG, S2), F = ans(WRONG, S2), ent = a => -a.reduce((t, x) => t + x * lg(x), 0), PLAIN = ent(T);
     const FZ = YES.map(Y => Y && (() => { const A = [0, 1, 2].map(() => new Float64Array(N)), noise = new Float64Array(N);
       Y.forEach((y, i) => { const a = ans(y, S0 + S1 * y * (1 - y)); a.forEach((x, k) => A[k][i] = x); noise[i] = ent(a); }); return {A, noise}; })());
     const lists = Array.from({length: N}, () => []);                            // the plain questions with a yes, for each player
     bits.forEach((b, j) => { if (!YES[j]) b.forEach((v, c) => { if (v) for (let k = 0; k < 8; k++) if (v >> (7 - k) & 1 && c * 8 + k < N) lists[c * 8 + k].push(j); }); });
+    const gap = questions.map(q => q.chance ? bytes(q.chance) : null), unknown = (j, i) => !!gap[j] && gap[j][i] === 0;            // a chance of 0 stands for no data
     const chance = (j, i) => YES[j] ? YES[j][i] : has(j, i) ? 1 - WRONG : WRONG;
     const norm = p => { let t = 0; for (const x of p) t += x; return p.map(x => x / t); };
 
@@ -95,6 +96,6 @@
     const share = p => { const y = new Float64Array(M); for (let i = 0; i < N; i++) if (p[i] > 0) for (const j of lists[i]) y[j] += p[i]; YES.forEach((Y, j) => { if (Y) for (let i = 0; i < N; i++) y[j] += p[i] * Y[i]; }); return y; };
     const size = j => bits[j].reduce((t, v) => { for (; v; v &= v - 1) t++; return t; }, 0);               // how many players it is true of
     const used = players.flatMap((p, i) => p.used ? [i] : []);
-    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, temper, draw, used, size, share};
+    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, temper, draw, used, size, share, unknown};
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
