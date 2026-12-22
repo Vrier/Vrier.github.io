@@ -88,13 +88,13 @@ dialog .main{width:100%;margin-top:18px}
 .foot{display:flex;flex-wrap:wrap;gap:4px 22px}
 #others{list-style:none;margin:4px 0 0;padding:0}#others button{width:100%;text-align:start;display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-weight:600}
 #hits{margin:8px 0 4px;background:var(--card);border-radius:5px;overflow:hidden}#hits button{display:block;width:100%;text-align:start;font-weight:600;border:0;border-radius:0;border-bottom:1px solid var(--bar);padding:11px 14px}#hits button:last-child{border-bottom:0}#hits p{margin:0;padding:12px 14px}#seen{margin:10px 0 0}#top{align-items:baseline}#top .link{padding:0;min-height:44px}#top p{margin:0;line-height:44px}#hint{margin:2px 0 10px}
-#likely{display:grid;gap:5px}#likely div{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:6px;overflow:hidden;isolation:isolate}#likely i{position:absolute;inset:0 auto 0 0;background:var(--bar);z-index:-1;border-radius:6px}
+.likely{display:grid;gap:5px}.likely div{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:6px;overflow:hidden;isolation:isolate}.likely i{position:absolute;inset:0 auto 0 0;background:var(--bar);z-index:-1;border-radius:6px}
 .log{margin:0;padding:0;list-style:none}.log li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--bar)}.log b{flex:none;align-self:center;font-size:15px;line-height:1.2;padding:4px 10px;border:2px solid var(--fill);border-radius:4px;max-width:45%}.log b.y{background:var(--fill);color:var(--on)}
 #sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.side{border:2px solid var(--bar);border-radius:6px;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;transition:background .25s,color .25s}.side p{margin:0;line-height:1.25}.side p:first-child{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.side .n{font-size:15px;margin-top:auto}
 .side.now{background:var(--fill);border-color:var(--fill);color:var(--on)}.held{background:var(--card);color:var(--ink);font:800 21px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;padding:12px 8px;min-height:62px;display:grid;place-items:center;text-align:center;border-radius:3px;transform:rotate(-1.6deg);box-shadow:2px 3px 0 #0003;overflow-wrap:anywhere}#side-it .held{transform:rotate(1.4deg)}.held.un{font-size:34px}
 #composer{margin-top:18px}#composer .q{font-size:28px;margin:0 0 12px}#groups{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#groups button{min-height:44px;padding:6px 12px;font-size:16px;font-weight:600}#groups [aria-pressed=true]{background:var(--fill);color:var(--on)}
 .wide{width:100%;min-height:60px;font-size:20px;margin-bottom:8px}#lead{font-size:17px}#lead:empty,#odds:empty{display:none}#facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}#facts span{font-size:15px;line-height:1.25;padding:4px 9px;border:2px solid var(--fill);border-radius:4px}#facts .y{background:var(--fill);color:var(--on)}#facts .s,#facts .t{border-style:dashed}.big{font-size:clamp(52px,17vw,76px)}.big.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
-#inside>summary{border-top:1px solid var(--bar);margin-top:24px}#inside.flat>summary{display:none}
+#inside>summary,#about-you>summary{border-top:1px solid var(--bar);margin-top:24px}#about-you:not([hidden])+#inside>summary{margin-top:0}#about-you h2,#inside h2:first-of-type{margin-top:8px}#about-you[open]{padding-bottom:18px}#inside.flat h2:first-of-type{margin-top:28px}#inside.flat>summary{display:none}
 </style>
 <section id="game" hidden>
   <div class="foot" id="top"><p id="seen"></p></div>
@@ -122,8 +122,10 @@ dialog .main{width:100%;margin-top:18px}
   <div id="why" hidden><h2>How likely it thought he was</h2><p id="whys"></p></div>
   <div id="differ" hidden><h2>Answers that differ from the database</h2><p id="differs"></p></div>
   <div id="mine-past" hidden><h2>Your questions</h2><ol id="mine-log" class="log"></ol></div>
-  <details id="inside" open><summary>What the program knows</summary>
-    <h2 id="left"></h2><div id="likely"></div>
+  <details id="about-you" hidden><summary>Who it thinks you are</summary>
+    <h2 id="you-left"></h2><div id="you-likely" class="likely"></div></details>
+  <details id="inside" open><summary>Who it thinks it is</summary>
+    <h2 id="left"></h2><div id="likely" class="likely"></div>
     <h2 id="past-h">Asked so far</h2><ol id="log" class="log"></ol></details>
   <button class="link" id="copy">Copy this game</button>
 </section>
@@ -201,6 +203,13 @@ function replay() {                                                    // rebuil
   const last = S.log[S.log.length - 1]; over = S.mode === "play" ? !!S.end : !!last && (last[0] === "guess" && last[2] === "y" || S.log.length >= 60 || S.truth >= 0);
   opts = over || S.mode === "play" && S.turn === "you" ? [] : E.think(p, asked); at = 0;
 }
+// What it would believe about your footballer in your place: the card you can see and the answers you have had. It never looks at S.card.
+const yours = () => S.yours.reduce((q, [kind, k, a]) => kind === "guess" && a === "y" ? q : E.update(q, kind, k, a), dealt(S.mine, S));
+function likely(id, q) {
+  const top = Array.from(q.keys()).sort((a, b) => q[b] - q[a]).slice(0, 5);
+  $(id + "left").textContent = `Most likely, with ${E.entropy(q).toFixed(1)} bits to go`;
+  $(id + "likely").innerHTML = top.map(i => `<div><i style="width:${100 * q[i] / q[top[0]]}%"></i><span>${esc(name(i))}</span><span>${pc(q[i])}</span></div>`).join("");
+}
 const list = (id, rows) => $(id).innerHTML = rows.map(([kind, k, a], i) => `<li><span>${i + 1}. ${esc(say(kind, k))}</span><b class="${a}">${WORD[a]}</b></li>`).reverse().join("");
 const count = n => `${n} question${n === 1 ? "" : "s"}`, STAND = {y: "YES", n: "NO", s: "SORTA", t: "SORTA"};
 function side(id, now, note, held, n) { const e = $(id), h = e.querySelector(".held"); e.classList.toggle("now", now); e.querySelector("span").textContent = note; h.textContent = held; h.classList.toggle("un", held === "?"); e.querySelector(".n").textContent = count(n); }
@@ -225,10 +234,9 @@ function draw() {
   tifo(done ? initials(name(S.end === "it" ? S.mine : S.card)) : reveal ? STAND[mineLast[2]] : won ? initials(name(last[1])) : S.truth >= 0 ? initials(name(S.truth)) : o && o[1] === "guess" ? initials(name(o[2])) + "?" : "?", won || done && S.end !== "quit");
   $("others").hidden = true; $("other").setAttribute("aria-expanded", "false");
   $("others").innerHTML = opts.slice(0, 8).map((x, i) => i === at ? "" : `<li><button data-i="${i}"><span>${esc(say(x[1], x[2]))}</span><span>${pc(x[3])}</span></button></li>`).join("");
-  const top = Array.from(p.keys()).sort((a, b) => p[b] - p[a]).slice(0, 5);
   $("inside").classList.toggle("flat", !play); if (!play) $("inside").open = true; $("inside").hidden = play && !n;
-  $("left").hidden = $("likely").hidden = won; $("left").textContent = `${play ? "Who it thinks it is" : "Most likely"}, with ${E.entropy(p).toFixed(1)} bits to go`;
-  $("likely").innerHTML = top.map(i => `<div><i style="width:${100 * p[i] / p[top[0]]}%"></i><span>${esc(name(i))}</span><span>${pc(p[i])}</span></div>`).join("");
+  $("left").hidden = $("likely").hidden = won; likely("", p);
+  $("about-you").hidden = !play || !S.yours.length || S.end === "you"; if (!$("about-you").hidden) likely("you-", yours());
   $("mine-past").hidden = !done || !S.yours.length; list("mine-log", S.yours); $("facts").hidden = !you && !reveal || !S.yours.length; $("facts").innerHTML = S.yours.map(([kind, k, a]) => `<span class="${a}">${esc(fact(kind, k, a))}</span>`).join(""); $("past-h").hidden = !n; $("past-h").textContent = play ? "Its questions" : "Asked so far"; list("log", S.log); $("copy").hidden = !n && !S.yours.length; $("copy").textContent = "Copy this game";
   $("was").hidden = S.mode !== "help" || !n || won || S.truth >= 0; $("truth").hidden = true; $("was").setAttribute("aria-expanded", "false"); $("why").hidden = S.truth < 0; if (S.truth >= 0) $("whys").textContent = why(S.truth);
   const who = won ? last[1] : S.truth >= 0 ? S.truth : done ? S.mine : -1, bad = who >= 0 ? differ(who) : []; $("differ").hidden = !bad.length; $("differs").textContent = bad.map(([, k, a]) => `${say("ask", k)} You said ${WORD[a].toLowerCase()}, and it expected ${E.chance(k, who) > .5 ? "yes" : "no"} (${pc(E.chance(k, who))} chance of a yes).`).join(" ");
@@ -276,7 +284,7 @@ function undo() { if ($("undo").hidden) return; S.reveal = false; if (S.truth >=
 function reset(mode = "") { clearTimeout(timer); S = {...blank(), mode}; keep(); $("card").value = $("mine").value = ""; $("wrong").textContent = ""; draw(); scrollTo(0, 0); }
 
 // Play against it: deal two players the way the producer would, then take turns
-function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; $("inside").open = false; group = "Career"; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = S.began = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
+function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; $("inside").open = $("about-you").open = false; group = "Career"; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = S.began = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
 const starter = () => setting.first !== "turns" ? setting.first : (tally.you + tally.it) % 2 ? "it" : "you";
 function put(kind, k) {                                                // your question, answered from its database
   const c = kind === "ask" ? E.chance(k, S.card) : +(name(k) === name(S.card)), a = c > .65 ? "y" : c < .35 ? "n" : c >= .5 ? "s" : "t";
