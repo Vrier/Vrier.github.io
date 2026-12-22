@@ -87,9 +87,12 @@
       if (a === "?") return p;
       return norm(p.map((x, i) => { const y = chance(k, i), s = YES[k] ? S0 + S1 * y * (1 - y) : S2; return x * ({y: (1 - s) * y, n: (1 - s) * (1 - y), s: s * y, t: s * (1 - y)})[a]; }));
     }
+    // sharpen (T < 1) or flatten (T > 1) a set of probabilities, keeping only the players that pass a test
+    const temper = (p, T, ok = () => true) => norm(p.map((x, i) => ok(i) ? x ** (1 / T) : 0));
+    const draw = p => { let u = Math.random(), last = 0; for (let i = 0; i < N; i++) if (p[i] > 0) { last = i; if ((u -= p[i]) < 0) return i; } return last; };
     const entropy = p => { let H = 0; for (const x of p) if (x > 0) H -= x * lg(x); return H; };
     const size = j => bits[j].reduce((t, v) => { for (; v; v &= v - 1) t++; return t; }, 0);               // how many players it is true of
     const used = players.flatMap((p, i) => p.used ? [i] : []);
-    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, used, size};
+    return {players, questions, find, suggest, prior, options, think, update, chance, entropy, temper, draw, used, size};
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

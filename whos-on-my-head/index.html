@@ -23,7 +23,7 @@ button,input{font:inherit;color:inherit;min-height:48px;border-radius:5px}
 button{border:2px solid var(--fill);background:none;font-weight:700;padding:8px 14px;cursor:pointer;touch-action:manipulation}
 button.main{background:var(--fill);color:var(--on)}button:disabled{opacity:.45;cursor:default}
 .link{border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px;font-weight:600}
-input:not([type=checkbox]){width:100%;border:2px solid var(--fill);background:var(--card);padding:8px 14px}
+input:not([type=checkbox],[type=range]){width:100%;border:2px solid var(--fill);background:var(--card);padding:8px 14px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -47,13 +47,21 @@ form{margin-top:20px}label{display:block;font-weight:700;margin:18px 0 6px}form>
 .pick ul{margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:2px solid var(--fill);border-radius:5px}
 .pick li{padding:10px;border-radius:4px;cursor:pointer}.pick li[aria-selected=true]{background:var(--fill);color:var(--on)}
 summary{cursor:pointer;font-weight:600;padding:10px 0}
-dialog{width:min(440px,calc(100vw - 32px));border:2px solid var(--fill);border-radius:6px;background:var(--bg);color:var(--ink);padding:18px}dialog::backdrop{background:#2a0a1599}dialog h2{margin:0 0 4px;font-size:22px}dialog .main{width:100%;margin-top:18px}
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;border:2px solid var(--fill);border-radius:6px;background:var(--bg);color:var(--ink);padding:18px}dialog::backdrop{background:#2a0a1599}dialog h2{margin:0 0 4px;font-size:22px}dialog p{font-size:15px;margin:0 0 6px}output{font-weight:400}select{font:inherit;color:inherit;width:100%;min-height:48px;border:2px solid var(--fill);border-radius:5px;background:var(--card);padding:8px 12px}#temp{appearance:none;width:100%;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;cursor:pointer}#temp::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--bar)}#temp::-moz-range-track{height:8px;border-radius:4px;background:var(--bar)}#temp::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--fill)}#temp::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--fill)}
+dialog .main{width:100%;margin-top:18px}
 .check{display:flex;gap:14px;align-items:flex-start;margin:12px 0}.check input{appearance:none;flex:none;width:52px;height:30px;min-height:0;margin:2px 0 0;border:2px solid var(--fill);border-radius:15px;background:var(--card);cursor:pointer;position:relative}
 .check input::before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--fill);top:4px;left:5px;transition:left .15s}.check input:checked{background:var(--fill)}.check input:checked::before{background:var(--on);left:25px}
 </style>
 <header><h1>Who's on my head?</h1><button type="button" id="cog" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="2.6"/><path stroke-width="3.4" d="M19.0 12.0L22.0 12.0M16.9 16.9L19.1 19.1M12.0 19.0L12.0 22.0M7.1 16.9L4.9 19.1M5.0 12.0L2.0 12.0M7.1 7.1L4.9 4.9M12.0 5.0L12.0 2.0M16.9 7.1L19.1 4.9"/></svg></button></header>
 <dialog id="settings" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
-  <label class="check"><input type="checkbox" id="repeats" role="switch"><span>Include players from earlier Tifo games<small>No one has been used twice, so they are normally made 20 times less likely. This applies from your next game.</small></span></label>
+  <p>Changes apply from your next game.</p>
+  <label for="temp">How obscure the players are: <output id="temp-is" for="temp"></output><small>For the players this page deals. The program knows these settings too, and no one comes up twice within ten games.</small></label>
+  <input type="range" id="temp" min="0" max="4" step="1">
+  <label for="only">Which players</label>
+  <select id="only"><option value="all">Everyone</option><option value="active">Still playing</option><option value="pl">In the Premier League now</option></select>
+  <label for="first">Who goes first</label>
+  <select id="first"><option value="turns">Take turns</option><option value="you">You</option><option value="it">The program</option></select>
+  <label class="check"><input type="checkbox" id="repeats" role="switch"><span>Include players from earlier Tifo games<small>No one has been used twice, so they are normally made 20 times less likely.</small></span></label>
   <button type="button" class="main" id="set-done">Done</button>
 </dialog>
 <div id="home">
@@ -91,8 +99,12 @@ dialog{width:min(440px,calc(100vw - 32px));border:2px solid var(--fill);border-r
     <div class="row three" id="soft"><button data-a="s">Sort of, more yes</button><button data-a="t">Sort of, more no</button><button data-a="?" id="dunno">They don't know</button></div>
     <p id="hint" hidden></p>
   </div>
-  <div class="foot"><button class="link" id="peek" hidden>What does the database say?</button><button class="link" id="other" aria-expanded="false" aria-controls="others">Ask something else</button><button class="link" id="undo">Undo</button><button class="link" id="quit" hidden>Give up</button><button class="link" id="fresh">New game</button><button class="link" id="leave" hidden>Back to the start</button></div>
+  <div class="foot"><button class="link" id="peek" hidden>What does the database say?</button><button class="link" id="other" aria-expanded="false" aria-controls="others">Ask something else</button><button class="link" id="undo">Undo</button><button class="link" id="quit" hidden>Give up</button><button class="link" id="was" hidden aria-expanded="false" aria-controls="truth">It was actually…</button><button class="link" id="fresh">New game</button><button class="link" id="leave" hidden>Back to the start</button></div>
   <ul id="others" hidden></ul>
+  <form id="truth" autocomplete="off" novalidate hidden><label for="real">Who was it? <small>See where the program went wrong</small></label>
+  <div class="pick"><input id="real" placeholder="Jude Bellingham" role="combobox" aria-expanded="false" aria-controls="real-list" autocapitalize="words" spellcheck="false"><ul id="real-list" role="listbox" hidden></ul></div>
+  <button class="main">Show me</button><p id="unknown" role="status"></p></form>
+  <div id="why" hidden><h2>How likely it thought he was</h2><p id="whys"></p></div>
   <div id="differ" hidden><h2>Answers that differ from the database</h2><p id="differs"></p></div>
   <h2 id="left"></h2><div id="likely"></div>
   <div id="mine-past" hidden><h2>Your questions</h2><ol id="mine-log" class="log"></ol></div>
@@ -112,6 +124,8 @@ dialog{width:min(440px,calc(100vw - 32px));border:2px solid var(--fill);border-r
 <h3>Which question to ask</h3>
 <p>The program estimates how many questions would be left after each possible answer to its 40 most informative questions, and looks one question further for the best few. It names a player when that is expected to be quicker than asking anything else. In simulated games with players from the podcast it takes 10.5 questions on average.</p>
 <p>Expected information gain is a common measure of the quality of a question in studies of how people ask them (Rothe, Lake and Gureckis 2018), and Jedynak, Frazier and Sznitman (2012) study the best policies for twenty questions with unreliable answers. Grand et al. (2026) combine the measure with language models in Guess Who? and Battleship.</p>
+<h3>Which players are dealt</h3>
+<p>When you play against the program, both footballers are drawn at random from the priors, the second one given the first. The setting for obscurity is a temperature: the priors are raised to the power 1/<i>T</i>, with <i>T</i> running from 0.5 for famous players, through 1 for the kind of player used on the podcast, to 3 for very obscure ones. The program starts from the same adjusted probabilities, so it knows as much about the deal as you do.</p>
 <h3>Data</h3>
 <p>Clubs, nationalities and dates of birth are from <a href="https://www.wikidata.org">Wikidata</a>, and positions and page views are from <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), collected between October and December 2026.</p>
 <h3>References</h3>
@@ -130,11 +144,11 @@ dialog{width:min(440px,calc(100vw - 32px));border:2px solid var(--fill);border-r
 <script>
 {
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), pc = x => x < .01 ? "<1%" : x > .99 && x < .9995 ? ">99%" : Math.round(100 * x) + "%";
-const WORD = {y: "Yes", n: "No", s: "Sort of, more yes", t: "Sort of, more no", "?": "Didn't know"}, KEY = "headband-game", SET = "whos-settings", TALLY = "whos-tally";
+const WORD = {y: "Yes", n: "No", s: "Sort of, more yes", t: "Sort of, more no", "?": "Didn't know"}, KEY = "headband-game", SET = "whos-settings", TALLY = "whos-tally", SEEN = "whos-seen";
 // mode: play, help or watch. card: the player it can see. mine: the player on its own head, if known. log: its questions. yours: your questions, in play mode.
-const BLANK = {mode: "", card: -1, mine: -1, repeats: false, log: [], yours: [], turn: "it", end: "", on: false}, blank = () => ({...BLANK, log: [], yours: []});
+const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", truth: -1, on: false}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
 const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(k))}; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let E, S = blank(), setting = read(SET, {repeats: false}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
+let E, S = blank(), setting = read(SET, {repeats: false, temp: 2, only: "all", first: "turns"}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
 // The stand: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
 const FONT = {"?": "eh1246044", A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhf", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", V: "hhhhha4", W: "hhhllra", X: "hha4ahh", Y: "hha4444", Z: "v1248gv"}, COLS = 37, ROWS = 11;
 const late = x => `style="animation-delay:${Math.round(600 + x * 6.5)}ms"`;          // a wave runs along the stand: each column of cards, and each fan, a little after the last
@@ -151,10 +165,16 @@ const initials = name => { const w = name.toLowerCase().replace(/ø/g, "o").repl
 const say = (kind, k) => kind === "guess" ? `Am I ${E.players[k].name}?` : E.questions[k].text.replace(/ (in|from) (Netherlands|United|Czech|People's|Democratic)/, " $1 the $2");
 const keep = () => write(KEY, S), name = i => E.players[i].name, pool = () => S.repeats ? [] : E.used;
 
+// How players are dealt: the producer model raised to the power 1/T and cut down to the players allowed. In play mode the program's own beliefs start from the same place.
+const TEMP = [[.5, "famous"], [.7, "well known"], [1, "like Tifo's"], [1.5, "obscure"], [3, "very obscure"]];
+const recent = () => { const {ids} = read(SEEN, {ids: []}); return Array.isArray(ids) ? ids.filter(i => E.players[i]) : []; };       // no one is dealt twice within ten games
+const allowed = only => { const k = only === "all" ? -1 : bank.findIndex(q => q.text === (only === "pl" ? "Do I play in the Premier League now?" : "Am I still playing?")); return k < 0 ? () => true : i => E.chance(k, i) > .5; };
+const dealt = (card, g) => E.temper(E.prior(card, g.repeats ? [] : E.used), (TEMP[g.temp] || TEMP[2])[0], (ok => i => ok(i) && !g.skip.includes(i))(allowed(g.only)));
+
 function replay() {                                                    // rebuild its beliefs from the answers so far
-  p = E.prior(S.card, pool()); asked = new Set();
+  p = S.mode === "play" ? dealt(S.card, S) : E.prior(S.card, pool()); asked = new Set();
   for (const [kind, k, a] of S.log) { if (kind === "ask") asked.add(k); if (!(kind === "guess" && a === "y")) p = E.update(p, kind, k, a); }
-  const last = S.log[S.log.length - 1]; over = S.mode === "play" ? !!S.end : !!last && (last[0] === "guess" && last[2] === "y" || S.log.length >= 60);
+  const last = S.log[S.log.length - 1]; over = S.mode === "play" ? !!S.end : !!last && (last[0] === "guess" && last[2] === "y" || S.log.length >= 60 || S.truth >= 0);
   opts = over || S.mode === "play" && S.turn === "you" ? [] : E.think(p, asked); at = 0;
 }
 const list = (id, rows) => $(id).innerHTML = rows.map(([kind, k, a], i) => `<li><span>${i + 1}. ${esc(say(kind, k))}</span><b>${WORD[a]}</b></li>`).reverse().join("");
@@ -164,20 +184,27 @@ function draw() {
   const play = S.mode === "play", watch = S.mode === "watch", you = play && S.turn === "you" && !over, n = S.log.length, last = S.log[n - 1], won = over && !!last && last[0] === "guess" && last[2] === "y" && S.end !== "you", o = opts[at], theirs = S.yours[S.yours.length - 1];
   $("seen").innerHTML = play ? `On its head: <b>${esc(name(S.mine))}</b>` : `${watch ? `On its head: <b>${esc(name(S.mine))}</b>. ` : ""}${S.card >= 0 ? `Opponent: <b>${esc(name(S.card))}</b>` : "No opponent's card"}`;
   $("turn").innerHTML = !play || over ? "" : you ? last ? `It asked: ${esc(say(last[0], last[1]))} You said <b>${WORD[last[2]].toLowerCase()}</b>.` : "" : theirs ? `You asked: ${esc(say(theirs[0], theirs[1]))} <b>${WORD[theirs[2]]}</b>.` : "";
-  $("ask").textContent = play && over ? (S.end === "you" ? `You win. You're ${name(S.card)}` : S.end === "it" ? `It wins. It's ${name(S.mine)}` : `You were ${name(S.card)}`) : won ? `${name(last[1])}, in ${count(n)}` : over ? "I give up" : you ? "Your turn" : say(o[1], o[2]);
-  $("odds").textContent = play && over ? `${S.end === "you" ? `You took ${count(S.yours.length)}. ` : S.end === "it" ? `It took ${count(n)}. You were ${name(S.card)}. ` : ""}Score: you ${tally.you}, program ${tally.it}.` : over ? "" : you ? `Question ${S.yours.length + 1}` : `${play ? "Its question" : "Question"} ${n + 1}. Chance of a yes: ${pc(o[3])}`;
+  $("ask").textContent = play && over ? (S.end === "you" ? `You win. You're ${name(S.card)}` : S.end === "it" ? `It wins. It's ${name(S.mine)}` : `You were ${name(S.card)}`) : won ? `${name(last[1])}, in ${count(n)}` : S.truth >= 0 ? `It was ${name(S.truth)}` : over ? "I give up" : you ? "Your turn" : say(o[1], o[2]);
+  $("odds").textContent = play && over ? `${S.end === "you" ? `You took ${count(S.yours.length)}. ` : S.end === "it" ? `It took ${count(n)}. You were ${name(S.card)}. ` : ""}Score: you ${tally.you}, program ${tally.it}.` : S.truth >= 0 ? `It had asked ${count(n)}.` : over ? "" : you ? `Question ${S.yours.length + 1}` : `${play ? "Its question" : "Question"} ${n + 1}. Chance of a yes: ${pc(o[3])}`;
   $("composer").hidden = !you; if (you) hits();
   $("answers").hidden = over || watch || you; $("soft").hidden = !over && !!o && o[1] === "guess"; $("dunno").textContent = play ? "I don't know" : "They don't know"; $("hint").hidden = true;
   $("other").hidden = over || S.mode !== "help"; $("peek").hidden = !play || over || you || o[1] === "guess"; $("deal").hidden = !play || over || n + S.yours.length > 0; $("quit").hidden = !play || over || n + S.yours.length === 0;
   $("undo").hidden = watch || !n || play && !you && S.end !== "it"; $("leave").hidden = !play || !over; $("fresh").textContent = play && over ? "Play again" : "New game";
-  tifo(play && over ? initials(name(S.end === "it" ? S.mine : S.card)) : won ? initials(name(last[1])) : o && o[1] === "guess" ? initials(name(o[2])) + "?" : "?", won || play && !!S.end && S.end !== "quit");
+  tifo(play && over ? initials(name(S.end === "it" ? S.mine : S.card)) : won ? initials(name(last[1])) : S.truth >= 0 ? initials(name(S.truth)) : o && o[1] === "guess" ? initials(name(o[2])) + "?" : "?", won || play && !!S.end && S.end !== "quit");
   $("others").hidden = true; $("other").setAttribute("aria-expanded", "false");
   $("others").innerHTML = opts.slice(0, 8).map((x, i) => i === at ? "" : `<li><button data-i="${i}"><span>${esc(say(x[1], x[2]))}</span><span>${pc(x[3])}</span></button></li>`).join("");
   const top = Array.from(p.keys()).sort((a, b) => p[b] - p[a]).slice(0, 5);
   $("left").hidden = $("likely").hidden = won || you || play && over; $("left").textContent = `${play ? "It thinks it might be" : "Most likely"}, with ${E.entropy(p).toFixed(1)} bits to go`;
   $("likely").innerHTML = top.map(i => `<div><i style="width:${100 * p[i] / p[top[0]]}%"></i><span>${esc(name(i))}</span><span>${pc(p[i])}</span></div>`).join("");
   $("mine-past").hidden = !S.yours.length; list("mine-log", S.yours); $("past").hidden = !n && !S.yours.length; $("past-h").hidden = !n; $("past-h").textContent = play ? "Its questions" : "Asked so far"; list("log", S.log); $("copy").textContent = "Copy this game";
-  const who = won ? last[1] : play && over ? S.mine : -1, bad = who >= 0 ? differ(who) : []; $("differ").hidden = !bad.length; $("differs").textContent = bad.map(([, k, a]) => `${say("ask", k)} You said ${WORD[a].toLowerCase()}, and it expected ${E.chance(k, who) > .5 ? "yes" : "no"} (${pc(E.chance(k, who))} chance of a yes).`).join(" ");
+  $("was").hidden = S.mode !== "help" || !n || won || S.truth >= 0; $("truth").hidden = true; $("was").setAttribute("aria-expanded", "false"); $("why").hidden = S.truth < 0; if (S.truth >= 0) $("whys").textContent = why(S.truth);
+  const who = won ? last[1] : S.truth >= 0 ? S.truth : play && over ? S.mine : -1, bad = who >= 0 ? differ(who) : []; $("differ").hidden = !bad.length; $("differs").textContent = bad.map(([, k, a]) => `${say("ask", k)} You said ${WORD[a].toLowerCase()}, and it expected ${E.chance(k, who) > .5 ? "yes" : "no"} (${pc(E.chance(k, who))} chance of a yes).`).join(" ");
+}
+const place = (q, i) => { const n = 1 + q.reduce((t, x) => t + (x > q[i]), 0), e = n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"; const share = q[i] >= .01 ? pc(q[i]) : q[i] < 1e-5 ? "under 0.001%" : `${+(100 * q[i]).toPrecision(1)}%`; return n === 1 ? `the most likely player, at ${share}` : `the ${n.toLocaleString("en-GB")}${e} most likely, at ${share}`; };
+function why(i) {                                                      // where a real game went wrong, once you say who it was
+  const start = E.prior(S.card, pool()), no = S.log.findIndex(([kind, k]) => kind === "guess" && name(k) === name(i)) + 1;
+  if (!(start[i] > 0)) return "It had ruled him out from the start, because he isn't in its list of likely footballers or was on the other card.";
+  return `Before the first question he was ${place(start, i)}. ` + (no ? `It guessed him in question ${no}, and you said no.` : `After ${count(S.log.length)} he was ${place(p, i)}. ` + (differ(i).length ? "" : "None of your yes or no answers disagree with its database, so it only needed more time."));
 }
 const differ = who => S.log.filter(([kind, k, a]) => kind === "ask" && (a === "y" || a === "n") && (E.chance(k, who) > .5) !== (a === "y"));
 const show = () => { replay(); keep(); draw(); scrollTo(0, 0); step(); };
@@ -188,16 +215,12 @@ function answer(a) {
 }
 function step() { clearTimeout(timer); if (S.on && S.mode === "watch" && !over) timer = setTimeout(() => { const [, kind, k] = opts[at]; answer(kind === "guess" ? name(k) === name(S.mine) ? "y" : "n" : E.chance(k, S.mine) > .5 ? "y" : "n"); }, 1100); }
 tifo("?");
-function undo() { if ($("undo").hidden) return; if (S.end === "it") { S.end = ""; tally.it--; write(TALLY, tally); } S.log.pop(); S.turn = "it"; show(); }
+function undo() { if ($("undo").hidden) return; if (S.truth >= 0) { S.truth = -1; show(); return; } if (S.end === "it") { S.end = ""; tally.it--; write(TALLY, tally); } S.log.pop(); S.turn = "it"; show(); }
 function reset(mode = "") { clearTimeout(timer); S = {...blank(), mode}; keep(); $("card").value = $("mine").value = ""; $("wrong").textContent = ""; draw(); scrollTo(0, 0); }
 
-// Play against it: deal two well-known players the way the producer would, then take turns
-function draw_one(card, not) {
-  const known = E.players.map((q, i) => [q.views, i]).sort((a, b) => b[0] - a[0]).slice(0, 1000).map(x => x[1]), q = E.prior(card, pool()), w = known.map(i => i === not ? 0 : q[i] ** 1.2);
-  let u = Math.random() * w.reduce((s, x) => s + x, 0); for (let n = 0; n < w.length; n++) if ((u -= w[n]) < 0) return known[n]; return known[0];
-}
-function deal(first) { S = {...blank(), mode: "play", on: true, repeats: setting.repeats}; S.card = draw_one(-1, -1); S.mine = draw_one(S.card, S.card); S.turn = first; show(); }
-const starter = () => (tally.you + tally.it) % 2 ? "it" : "you";
+// Play against it: deal two players the way the producer would, then take turns
+function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
+const starter = () => setting.first !== "turns" ? setting.first : (tally.you + tally.it) % 2 ? "it" : "you";
 function put(kind, k) {                                                // your question, answered from its database
   const c = kind === "ask" ? E.chance(k, S.card) : +(name(k) === name(S.card)), a = c > .65 ? "y" : c < .35 ? "n" : c >= .5 ? "s" : "t";
   S.yours.push([kind, k, a]); $("yours").value = ""; if (kind === "guess" && a === "y") finish("you"); else S.turn = "it"; $("yours").blur(); show();
@@ -223,19 +246,21 @@ function picker(id) {                                                  // a name
   const take = n => { chosen = hits[n]; box.value = E.players[chosen].name; hits = []; cur = -1; show(); };
   box.addEventListener("input", () => { chosen = -1; cur = -1; hits = E ? E.suggest(box.value) : []; show(); });
   box.addEventListener("keydown", e => { if (!hits.length) return; if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : hits.length + (cur < 0 ? 0 : -1))) % hits.length; show(); } else if (e.key === "Enter" && cur >= 0) { e.preventDefault(); take(cur); } else if (e.key === "Escape") { hits = []; show(); } });
-  box.addEventListener("blur", () => { hits = []; cur = -1; show(); });
+  box.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== box) { hits = []; cur = -1; show(); } }, 300));      // not at once: the button being tapped would move away
   list.addEventListener("pointerdown", e => e.preventDefault());
   list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) take([...list.children].indexOf(li)); });
   return () => !box.value.trim() ? -1 : chosen >= 0 && E.players[chosen].name === box.value ? chosen : E.find(box.value) >= 0 ? E.find(box.value) : null;
 }
-const card = picker("card"), mine = picker("mine");
+const card = picker("card"), mine = picker("mine"), real = picker("real");
+$("was").addEventListener("click", () => { const h = $("truth").hidden; $("truth").hidden = !h; $("others").hidden = true; $("was").setAttribute("aria-expanded", String(h)); $("unknown").textContent = ""; if (h) { $("real").value = ""; $("real").focus(); } });
+$("truth").addEventListener("submit", e => { e.preventDefault(); const i = real(); if (i === null || i < 0) $("unknown").textContent = $("real").value.trim() ? `${$("real").value.trim()} isn't in its database, so it could never have got him.` : "Type the footballer's name."; else if (i === S.card) $("unknown").textContent = "That's the card on your opponent's head."; else { S.truth = i; $("real").blur(); show(); } });
 $("home").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b || !E) return; if (b.dataset.mode === "play") deal(starter()); else { reset(b.dataset.mode); (b.dataset.mode === "watch" ? $("mine") : $("card")).focus({preventScroll: true}); } });
 $("setup").addEventListener("submit", e => {
   e.preventDefault(); if (!E) return; const c = card(); let m = S.mode === "watch" ? mine() : -1;
   const lost = [m === null && $("mine").value, c === null && $("card").value].filter(Boolean);
   if (lost.length) { $("wrong").textContent = `I don't know ${lost.join(" or ")}. Check the spelling, or clear the box to carry on without.`; return; }
   if (m >= 0 && m === c) { $("wrong").textContent = "Pick two different footballers."; return; }
-  S = {...blank(), mode: S.mode, card: c, repeats: setting.repeats, on: true}; if (S.mode === "watch" && m < 0) m = draw_one(c, c); S.mine = m; document.activeElement?.blur(); show();
+  S = {...blank(), ...setting, mode: S.mode, card: c, on: true}; if (S.mode === "watch" && m < 0) m = E.draw(dealt(c, S)); S.mine = m; document.activeElement?.blur(); show();
 });
 $("back").addEventListener("click", () => reset());
 $("answers").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
@@ -244,15 +269,17 @@ $("hits").addEventListener("click", e => { const b = e.target.closest("[data-k]"
 $("peek").addEventListener("click", () => { const c = E.chance(opts[at][2], S.mine); $("hint").hidden = false; $("hint").textContent = `Its database says ${c > .65 ? "yes" : c < .35 ? "no" : "it's borderline"} for ${name(S.mine)} (${pc(c)} chance of a yes).`; });
 $("deal").addEventListener("click", () => deal(S.turn));
 $("quit").addEventListener("click", () => { finish("quit"); show(); });
-$("other").addEventListener("click", () => { const h = $("others").hidden; $("others").hidden = !h; $("other").setAttribute("aria-expanded", String(h)); });
+$("other").addEventListener("click", () => { const h = $("others").hidden; $("truth").hidden = true; $("others").hidden = !h; $("other").setAttribute("aria-expanded", String(h)); });
 $("others").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { at = +b.dataset.i; draw(); } });
 $("undo").addEventListener("click", undo); $("fresh").addEventListener("click", () => S.mode === "play" && over ? deal(starter()) : reset());
 $("leave").addEventListener("click", () => reset());
-$("cog").addEventListener("click", () => { $("repeats").checked = setting.repeats; $("settings").showModal(); }); $("set-done").addEventListener("click", () => $("settings").close());
+const label = () => $("temp-is").textContent = TEMP[+$("temp").value][1];
+for (const id of ["temp", "only", "first"]) $(id).addEventListener("input", () => { setting[id] = id === "temp" ? +$(id).value : $(id).value; label(); write(SET, setting); });
+$("cog").addEventListener("click", () => { $("repeats").checked = setting.repeats; for (const id of ["temp", "only", "first"]) $(id).value = setting[id]; label(); $("settings").showModal(); }); $("set-done").addEventListener("click", () => $("settings").close());
 $("settings").addEventListener("click", e => { if (e.target === $("settings")) $("settings").close(); });
 $("repeats").addEventListener("change", () => { setting.repeats = $("repeats").checked; write(SET, setting); });
 $("copy").addEventListener("click", async () => {
-  const rows = r => r.map(([kind, k, a], i) => `${i + 1}. ${say(kind, k)} ${WORD[a]}`), t = [$("seen").textContent, ...(S.yours.length ? ["Your questions", ...rows(S.yours), "Its questions"] : []), ...rows(S.log), over ? `${$("ask").textContent}. ${$("odds").textContent}`.trim() : "Unfinished"].join("\n");
+  const rows = r => r.map(([kind, k, a], i) => `${i + 1}. ${say(kind, k)} ${WORD[a]}`), t = [$("seen").textContent, ...(S.mode === "play" ? [`Players: ${TEMP[S.temp][1]}, ${$("only").querySelector(`[value=${S.only}]`).textContent.toLowerCase()}`] : []), ...(S.yours.length ? ["Your questions", ...rows(S.yours), "Its questions"] : []), ...rows(S.log), over ? `${$("ask").textContent}. ${$("odds").textContent}`.trim() : "Unfinished"].join("\n");
   try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Couldn't copy"; }
 });
 addEventListener("keydown", e => { if (!S.on || $("answers").hidden || $("settings").open || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === "u") undo(); else if (k === "o" && !$("other").hidden) $("other").click(); else if (WORD[k]) answer(k); });
