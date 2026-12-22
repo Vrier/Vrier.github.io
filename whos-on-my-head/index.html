@@ -62,6 +62,7 @@ dialog .main{width:100%;margin-top:18px}
   <label for="first">Who goes first</label>
   <select id="first"><option value="turns">Take turns</option><option value="you">You</option><option value="it">The program</option></select>
   <label class="check"><input type="checkbox" id="repeats" role="switch"><span>Include players from earlier Tifo games<small>No one has been used twice, so they are normally made 20 times less likely.</small></span></label>
+  <label class="check" id="share-row" hidden><input type="checkbox" id="share" role="switch"><span>Share my games<small>Sends each finished game to Thomas Stephen, who made this page and may use it in his research. No name goes with it.</small></span></label>
   <button type="button" class="main" id="set-done">Done</button>
 </dialog>
 <div id="home">
@@ -142,6 +143,9 @@ dialog .main{width:100%;margin-top:18px}
 <p>Expected information gain is a common measure of the quality of a question in studies of how people ask them (Rothe, Lake and Gureckis 2018), and Jedynak, Frazier and Sznitman (2012) study the best policies for twenty questions with unreliable answers. Grand et al. (2026) combine the measure with language models in Guess Who? and Battleship.</p>
 <h3>Which players are dealt</h3>
 <p>When you play against the program, both footballers are drawn at random from the priors, the second one given the first. The setting for obscurity is a temperature: the priors are raised to the power 1/<i>T</i>, with <i>T</i> running from 0.5 for famous players, through 1 for the kind of player used on the podcast, to 3 for very obscure ones. The program starts from the same adjusted probabilities, so it knows as much about the deal as you do.</p>
+<h3>Shared games</h3>
+<p>Sharing is off unless you turn it on under Settings, and turning it off again stops it straight away. While it is on, when a game you play against the program or with its help ends, the page sends the two footballers, the questions and answers in order, who went first, the result and the settings to a server run by Thomas Stephen. They are used to improve the program and may be used in research. The time is added when a game arrives. Only he can read the games, though he may publish results based on them.</p>
+<p>No name, account or cookie goes with a game, nothing you type is sent, and nothing links one of your games to another. This also means that a game can't be picked out and deleted once it has been sent. As with any website, the server keeps a log of requests, with network addresses, for about five days.</p>
 <h3>Data</h3>
 <p>Clubs, nationalities and dates of birth are from <a href="https://www.wikidata.org">Wikidata</a>, and positions and page views are from <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), collected between October and December 2026.</p>
 <h3>References</h3>
@@ -161,10 +165,12 @@ dialog .main{width:100%;margin-top:18px}
 {
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), pc = x => x < .01 ? "<1%" : x > .99 && x < .9995 ? ">99%" : Math.round(100 * x) + "%";
 const WORD = {y: "Yes", n: "No", s: "Sort of, more yes", t: "Sort of, more no", "?": "Didn't know"}, KEY = "headband-game", SET = "whos-settings", TALLY = "whos-tally", SEEN = "whos-seen";
+// Shared games: where they go (empty in a copy that cannot send them) and the version of players.json and questions.json that their numbers refer to. Change DATA whenever either file changes.
+const GAMES = "https://compose.tstephen.com/api/whos/games", DATA = "2026-12-22";
 // mode: play, help or watch. card: the player it can see. mine: the player on its own head, if known. log: its questions. yours: your questions, in play mode.
-const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
+const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false, share: false, began: "unknown", gid: "", sent: ""}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
 const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(k))}; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let E, S = blank(), setting = read(SET, {repeats: false, temp: 2, only: "all", first: "turns"}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
+let E, S = blank(), setting = read(SET, {repeats: false, temp: 2, only: "all", first: "turns", share: false}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
 // The stand: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
 const FONT = {"?": "eh1246044", A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhf", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", V: "hhhhha4", W: "hhhllra", X: "hha4ahh", Y: "hha4444", Z: "v1248gv"}, COLS = 37, ROWS = 11;
 const late = x => `style="animation-delay:${Math.round(600 + x * 6.5)}ms"`;          // a wave runs along the stand: each column of cards, and each fan, a little after the last
@@ -243,7 +249,20 @@ function why(i) {                                                      // where 
   return `Before the first question he was ${place(start, i)}. ` + (no ? `It guessed him in question ${no}, and you said no.` : `After ${count(S.log.length)} he was ${place(p, i)}. ` + (differ(i).length ? "" : "None of your yes or no answers disagree with its database, so it only needed more time."));
 }
 const differ = who => S.log.filter(([kind, k, a]) => kind === "ask" && (a === "y" || a === "n") && (E.chance(k, who) > .5) !== (a === "y"));
-const show = () => { replay(); keep(); draw(); scrollTo(0, 0); step(); };
+const show = () => { replay(); send(); keep(); draw(); scrollTo(0, 0); step(); };
+function send() {                                                       // a finished game, if sharing was on when it started and still is
+  if (!GAMES || !over || !S.share || !setting.share || S.mode === "watch" || !S.log.length && !S.yours.length) return;
+  const last = S.log[S.log.length - 1], result = S.mode === "play" ? S.end : last && last[0] === "guess" && last[2] === "y" ? "found" : S.truth >= 0 ? "told" : "gave_up";
+  const game = {card: S.card, mine: S.mine, truth: S.truth, first: S.began, temp: S.temp, only: S.only, repeats: S.repeats, log: S.log, yours: S.yours}, now = result + JSON.stringify(game);
+  if (S.sent === now) return; S.sent = now;
+  if (!S.gid) S.gid = Array.from(crypto.getRandomValues(new Uint8Array(20)), x => (x % 36).toString(36)).join("");       // new for each game, so that a changed ending replaces the first
+  fetch(GAMES, {method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer", headers: {"Content-Type": "application/json"}, body: JSON.stringify({gid: S.gid, mode: S.mode, result, data: DATA, game})}).catch(() => {});
+}
+let taking = null;                                                       // the switch shows once the server says it takes games
+function offer() {
+  $("share").checked = setting.share; $("share-row").hidden = !GAMES || !setting.share && !taking; if (!GAMES || taking) return;
+  fetch(GAMES, {credentials: "omit", referrerPolicy: "no-referrer"}).then(r => r.ok ? r.json() : {}).then(d => { taking = d.taking === true; $("share-row").hidden = !setting.share && !taking; }).catch(() => {});
+}
 function finish(who) { S.end = who; if (who !== "you") tally.it++; else tally.you++; write(TALLY, tally); }
 function answer(a) {
   const o = opts[at]; if (!o || over) return; if (o[1] === "guess" && a !== "y") a = "n";
@@ -255,7 +274,7 @@ function undo() { if ($("undo").hidden) return; S.reveal = false; if (S.truth >=
 function reset(mode = "") { clearTimeout(timer); S = {...blank(), mode}; keep(); $("card").value = $("mine").value = ""; $("wrong").textContent = ""; draw(); scrollTo(0, 0); }
 
 // Play against it: deal two players the way the producer would, then take turns
-function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; $("inside").open = false; group = "Career"; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
+function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; $("inside").open = false; group = "Career"; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = S.began = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
 const starter = () => setting.first !== "turns" ? setting.first : (tally.you + tally.it) % 2 ? "it" : "you";
 function put(kind, k) {                                                // your question, answered from its database
   const c = kind === "ask" ? E.chance(k, S.card) : +(name(k) === name(S.card)), a = c > .65 ? "y" : c < .35 ? "n" : c >= .5 ? "s" : "t";
@@ -316,8 +335,9 @@ $("undo").addEventListener("click", undo); $("fresh").addEventListener("click", 
 $("next").addEventListener("click", () => { if (over) deal(starter()); else { S.reveal = false; show(); } });
 const label = () => $("temp-is").textContent = TEMP[+$("temp").value][1];
 for (const id of ["temp", "only", "first"]) $(id).addEventListener("input", () => { setting[id] = id === "temp" ? +$(id).value : $(id).value; label(); write(SET, setting); });
-$("cog").addEventListener("click", () => { $("repeats").checked = setting.repeats; for (const id of ["temp", "only", "first"]) $(id).value = setting[id]; label(); $("settings").showModal(); }); $("set-done").addEventListener("click", () => $("settings").close());
+$("cog").addEventListener("click", () => { $("repeats").checked = setting.repeats; for (const id of ["temp", "only", "first"]) $(id).value = setting[id]; label(); offer(); $("settings").showModal(); }); $("set-done").addEventListener("click", () => $("settings").close());
 $("settings").addEventListener("click", e => { if (e.target === $("settings")) $("settings").close(); });
+$("share").addEventListener("change", () => { setting.share = $("share").checked; write(SET, setting); });
 $("repeats").addEventListener("change", () => { setting.repeats = $("repeats").checked; write(SET, setting); });
 $("copy").addEventListener("click", async () => {
   const rows = r => r.map(([kind, k, a], i) => `${i + 1}. ${say(kind, k)} ${WORD[a]}`), t = [S.mode === "play" ? `On its head: ${name(S.mine)}. On yours: ${over ? name(S.card) : "?"}` : $("seen").textContent, ...(S.mode === "play" ? [`Players: ${TEMP[S.temp][1]}, ${$("only").querySelector(`[value=${S.only}]`).textContent.toLowerCase()}`] : []), ...(S.yours.length ? ["Your questions", ...rows(S.yours), "Its questions"] : []), ...rows(S.log), over ? `${$("ask").textContent}. ${$("odds").textContent}`.trim() : "Unfinished"].join("\n");
