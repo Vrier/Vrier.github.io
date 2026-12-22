@@ -146,7 +146,7 @@ dialog .main{width:100%;margin-top:18px}
 <h3>Which players are dealt</h3>
 <p>When you play against the program, both footballers are drawn at random from the priors, the second one given the first. The setting for obscurity is a temperature: the priors are raised to the power 1/<i>T</i>, with <i>T</i> running from 0.5 for famous players, through 1 for the kind of player used on the podcast, to 3 for very obscure ones. The program starts from the same adjusted probabilities, so it knows as much about the deal as you do.</p>
 <h3>Shared games</h3>
-<p>Sharing is off unless you turn it on under Settings, and turning it off again stops it straight away. While it is on, when a game you play against the program or with its help ends, the page sends the two footballers, the questions and answers in order, who went first, the result, the settings and whether you opened “Who it thinks you are” to a server run by Thomas Stephen. They are used to improve the program and may be used in research. The time is added when a game arrives. Only he can read the games, though he may publish results based on them.</p>
+<p>Sharing is off unless you turn it on under Settings, and turning it off again stops it straight away. While it is on, when a game you play against the program or with its help ends, the page sends the two footballers, the questions and answers in order (with any you ask after losing), who went first, the result, the settings and whether you opened “Who it thinks you are” to a server run by Thomas Stephen. They are used to improve the program and may be used in research. The time is added when a game arrives. Only he can read the games, though he may publish results based on them.</p>
 <p>No name, account or cookie goes with a game, nothing you type is sent, and nothing links one of your games to another. This also means that a game can't be picked out and deleted once it has been sent. As with any website, the server keeps a log of requests, with network addresses, for about five days.</p>
 <h3>Visits</h3>
 <p>Visits to this page are counted from the web server's log, which keeps the time, the browser, the website that linked here and the network address with its last part removed. Each entry is deleted after 90 days. No cookies are used.</p>
@@ -171,8 +171,9 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const WORD = {y: "Yes", n: "No", s: "Sort of, more yes", t: "Sort of, more no", "?": "Didn't know"}, KEY = "headband-game", SET = "whos-settings", TALLY = "whos-tally", SEEN = "whos-seen";
 // Shared games: where they go (empty in a copy that cannot send them) and the version of players.json and questions.json that their numbers refer to. Change DATA whenever either file changes.
 const GAMES = "https://compose.tstephen.com/api/whos/games", DATA = "2026-12-22";
+// extra, once the program has won: "" (carry on or be told?), on (still guessing), found or shown. Until found or shown, your footballer stays hidden.
 // mode: play, help or watch. card: the player it can see. mine: the player on its own head, if known. log: its questions. yours: your questions, in play mode.
-const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false, share: false, began: "unknown", gid: "", sent: "", hint: false}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
+const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false, share: false, began: "unknown", gid: "", sent: "", hint: false, extra: ""}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
 const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(k))}; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let E, S = blank(), setting = read(SET, {repeats: false, temp: 2, only: "all", first: "turns", share: false}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
 // The stand: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
@@ -216,27 +217,28 @@ function side(id, now, note, held, n) { const e = $(id), h = e.querySelector(".h
 function draw() {
   $("home").hidden = S.on || !!S.mode; $("setup").hidden = S.on || !S.mode; $("for-watch").hidden = S.mode !== "watch"; $("game").hidden = !S.on; $("fresh").hidden = !S.on; document.querySelector("header").classList.toggle("on", S.on); if (!S.on) { tifo("?"); return; }
   const play = S.mode === "play", watch = S.mode === "watch", n = S.log.length, last = S.log[n - 1], o = opts[at], mineLast = S.yours[S.yours.length - 1];
-  const reveal = play && !over && S.reveal && !!mineLast, you = play && !over && !reveal && S.turn === "you", won = over && !!last && last[0] === "guess" && last[2] === "y" && S.end !== "you", done = play && over;
+  const on = play && S.extra === "on", ask = play && lost() && !S.extra, found = play && S.extra === "found";
+  const reveal = play && (!over || on) && S.reveal && !!mineLast, you = play && !reveal && (on || !over && S.turn === "you"), got = over && !!last && last[0] === "guess" && last[2] === "y" && S.end !== "you", won = got && !on, done = play && over && !on;
   $("top").hidden = play; $("sides").hidden = !play;
   if (play) {
-    side("side-you", !done && (you || reveal) || S.end === "you", S.end === "you" ? "Winner" : you ? "Your turn" : "", done ? name(S.card) : "?", S.yours.length);
-    side("side-it", !done && !you && !reveal || S.end === "it", S.end === "it" ? "Winner" : !done && !you && !reveal ? "Its turn" : "", name(S.mine), n);
+    side("side-you", !done && (you || reveal) || S.end === "you", S.end === "you" ? "Winner" : found ? "Got there" : on ? "Still guessing" : you ? "Your turn" : "", done && !ask ? name(S.card) : "?", S.yours.length);
+    side("side-it", !done && !you && !reveal || S.end === "it" && !on, S.end === "it" ? "Winner" : !done && !you && !reveal ? "Its turn" : "", name(S.mine), n);
   } else $("seen").innerHTML = `${watch ? `On its head: <b>${esc(name(S.mine))}</b>. ` : ""}${S.card >= 0 ? `Opponent: <b>${esc(name(S.card))}</b>` : "No opponent's card"}`;
   $("card-q").hidden = you; $("ask").classList.toggle("big", reveal); $("ask").classList.toggle("pop", reveal);
   $("lead").textContent = reveal ? say(mineLast[0], mineLast[1]) : done ? "" : play ? "The program asks" : "";
-  $("ask").textContent = done ? (S.end === "you" ? "You win" : S.end === "it" ? "The program wins" : `You were ${name(S.card)}`) : reveal ? WORD[mineLast[2]].replace(", more yes", "").replace(", more no", "") : won ? `${name(last[1])}, in ${count(n)}` : S.truth >= 0 ? `It was ${name(S.truth)}` : over ? "I give up" : you ? "" : say(o[1], o[2]);
-  $("odds").textContent = done ? `Score so far: you ${tally.you}, program ${tally.it}` : reveal ? (mineLast[2] === "s" ? "It's a borderline case, closer to yes." : mineLast[2] === "t" ? "It's a borderline case, closer to no." : "") : S.truth >= 0 ? `It had asked ${count(n)}.` : over || you ? "" : play ? `Answer for ${name(S.mine)}` : `Question ${n + 1}. Chance of a yes: ${pc(o[3])}`;
-  $("next").hidden = !reveal && !done; $("next").textContent = done ? "Play again" : "On to the program's question";
+  $("ask").textContent = done ? (S.end === "you" ? "You win" : ask ? "The program wins" : `You were ${name(S.card)}`) : reveal ? WORD[mineLast[2]].replace(", more yes", "").replace(", more no", "") : won ? `${name(last[1])}, in ${count(n)}` : S.truth >= 0 ? `It was ${name(S.truth)}` : over ? "I give up" : you ? "" : say(o[1], o[2]);
+  $("odds").textContent = found ? `You got there in ${count(S.yours.length)}. The program needed ${n}.` : done ? `Score so far: you ${tally.you}, program ${tally.it}` : reveal ? (mineLast[2] === "s" ? "It's a borderline case, closer to yes." : mineLast[2] === "t" ? "It's a borderline case, closer to no." : "") : S.truth >= 0 ? `It had asked ${count(n)}.` : over || you ? "" : play ? `Answer for ${name(S.mine)}` : `Question ${n + 1}. Chance of a yes: ${pc(o[3])}`;
+  $("next").hidden = !reveal && !done; $("next").textContent = ask ? "Keep guessing" : done ? "Play again" : on ? "Ask another question" : "On to the program's question";
   $("composer").hidden = !you; if (you) hits();
   $("answers").hidden = over || watch || you || reveal; $("soft").hidden = !over && !!o && o[1] === "guess"; $("dunno").textContent = play ? "I don't know" : "They don't know"; $("hint").hidden = true;
-  $("other").hidden = over || S.mode !== "help"; $("peek").hidden = !play || over || you || reveal || o[1] === "guess"; $("deal").hidden = !play || over || n + S.yours.length > 0; $("quit").hidden = !play || over || n + S.yours.length === 0;
-  $("undo").hidden = watch || !n || play && !you && S.end !== "it"; $("undo").textContent = play ? "Change my last answer" : "Undo";
-  tifo(done ? initials(name(S.end === "it" ? S.mine : S.card)) : reveal ? STAND[mineLast[2]] : won ? initials(name(last[1])) : S.truth >= 0 ? initials(name(S.truth)) : o && o[1] === "guess" ? initials(name(o[2])) + "?" : "?", won || done && S.end !== "quit");
+  $("other").hidden = over || S.mode !== "help"; $("peek").hidden = !play || over || you || reveal || o[1] === "guess"; $("deal").hidden = !play || over || n + S.yours.length > 0; $("quit").hidden = !play || !on && !ask && (over || n + S.yours.length === 0); $("quit").textContent = on || ask ? "Show me who I was" : "Give up";
+  $("undo").hidden = watch || !n || play && !you && S.end !== "it" || !!S.extra; $("undo").textContent = play ? "Change my last answer" : "Undo";
+  tifo(done ? initials(name(ask ? S.mine : S.card)) : reveal ? STAND[mineLast[2]] : won ? initials(name(last[1])) : S.truth >= 0 ? initials(name(S.truth)) : o && o[1] === "guess" ? initials(name(o[2])) + "?" : "?", won && !S.extra || found || S.end === "you");
   $("others").hidden = true; $("other").setAttribute("aria-expanded", "false");
   $("others").innerHTML = opts.slice(0, 8).map((x, i) => i === at ? "" : `<li><button data-i="${i}"><span>${esc(say(x[1], x[2]))}</span><span>${pc(x[3])}</span></button></li>`).join("");
   $("inside").classList.toggle("flat", !play); if (!play) $("inside").open = true; $("inside").hidden = play && !n;
-  $("left").hidden = $("likely").hidden = won; likely("", p);
-  $("about-you").hidden = !play || !S.yours.length || S.end === "you"; if (!$("about-you").hidden) likely("you-", yours());
+  $("left").hidden = $("likely").hidden = got; likely("", p);
+  $("about-you").hidden = !play || !S.yours.length || S.end === "you" || found; if (!$("about-you").hidden) likely("you-", yours());
   $("mine-past").hidden = !done || !S.yours.length; list("mine-log", S.yours); $("facts").hidden = !you && !reveal || !S.yours.length; $("facts").innerHTML = S.yours.map(([kind, k, a]) => `<span class="${a}">${esc(fact(kind, k, a))}</span>`).join(""); $("past-h").hidden = !n; $("past-h").textContent = play ? "Its questions" : "Asked so far"; list("log", S.log); $("copy").hidden = !n && !S.yours.length; $("copy").textContent = "Copy this game";
   $("was").hidden = S.mode !== "help" || !n || won || S.truth >= 0; $("truth").hidden = true; $("was").setAttribute("aria-expanded", "false"); $("why").hidden = S.truth < 0; if (S.truth >= 0) $("whys").textContent = why(S.truth);
   const who = won ? last[1] : S.truth >= 0 ? S.truth : done ? S.mine : -1, bad = who >= 0 ? differ(who) : []; $("differ").hidden = !bad.length; $("differs").textContent = bad.map(([, k, a]) => `${say("ask", k)} You said ${WORD[a].toLowerCase()}, and it expected ${E.chance(k, who) > .5 ? "yes" : "no"} (${pc(E.chance(k, who))} chance of a yes).`).join(" ");
@@ -260,9 +262,10 @@ function why(i) {                                                      // where 
 }
 const differ = who => S.log.filter(([kind, k, a]) => kind === "ask" && (a === "y" || a === "n") && (E.chance(k, who) > .5) !== (a === "y"));
 const peeked = () => { if ($("about-you").open && !$("about-you").hidden && S.mode === "play" && !over && !S.hint) { S.hint = true; keep(); } };      // for shared games: a player who saw its prediction had help
+const lost = () => S.mode === "play" && S.end === "it", unseen = () => lost() && (!S.extra || S.extra === "on");
 const show = () => { replay(); peeked(); send(); keep(); draw(); scrollTo(0, 0); step(); };
 function send() {                                                       // a finished game, if sharing was on when it started and still is
-  if (!GAMES || !over || !S.share || !setting.share || S.mode === "watch" || !S.log.length && !S.yours.length) return;
+  if (!GAMES || !over || !S.share || !setting.share || S.mode === "watch" || S.extra === "on" || !S.log.length && !S.yours.length) return;
   const last = S.log[S.log.length - 1], result = S.mode === "play" ? S.end : last && last[0] === "guess" && last[2] === "y" ? "found" : S.truth >= 0 ? "told" : "gave_up";
   const game = {card: S.card, mine: S.mine, truth: S.truth, first: S.began, temp: S.temp, only: S.only, repeats: S.repeats, hint: S.mode === "play" ? S.hint : null, log: S.log, yours: S.yours}, now = result + JSON.stringify(game);
   if (S.sent === now) return; S.sent = now;
@@ -289,7 +292,7 @@ function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent()
 const starter = () => setting.first !== "turns" ? setting.first : (tally.you + tally.it) % 2 ? "it" : "you";
 function put(kind, k) {                                                // your question, answered from its database
   const c = kind === "ask" ? E.chance(k, S.card) : +(name(k) === name(S.card)), a = c > .65 ? "y" : c < .35 ? "n" : c >= .5 ? "s" : "t";
-  S.yours.push([kind, k, a]); $("yours").value = ""; if (kind === "guess" && a === "y") finish("you"); else { S.turn = "it"; S.reveal = true; } $("yours").blur(); show(); if (S.reveal) $("next").focus({preventScroll: true});
+  S.yours.push([kind, k, a]); $("yours").value = ""; if (kind === "guess" && a === "y") { if (lost()) S.extra = "found"; else finish("you"); } else { if (!lost()) S.turn = "it"; S.reveal = true; } $("yours").blur(); show(); if (S.reveal) $("next").focus({preventScroll: true});
 }
 const SAME = {english: "england", french: "france", spanish: "spain", german: "germany", italian: "italy", brazilian: "brazil", argentinian: "argentina", argentine: "argentina", portuguese: "portugal", dutch: "netherlands", holland: "netherlands", belgian: "belgium", scottish: "scotland", welsh: "wales", irish: "ireland", croatian: "croatia", danish: "denmark", swedish: "sweden", norwegian: "norway", polish: "poland", turkish: "turkey", african: "africa", european: "europe", asian: "asia", american: "america", usa: "states", prem: "premier", epl: "premier", pl: "premier", utd: "united", man: "manchester", spurs: "tottenham", wolves: "wolverhampton", barca: "barcelona", psg: "paris", juve: "juventus", saints: "southampton", keeper: "goalkeeper", goalie: "goalkeeper", striker: "forward", winger: "attacking", back: "defender", retired: "still", active: "still", age: "born", old: "born", young: "born", older: "born", younger: "born"};
 const SKIP = new Set("am i do did does have has had ever played play playing for a an the in is my club clubs current currently now was from at been of to or on as used are you me team player footballer".split(" ")), words = t => t.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^a-z0-9 ]+/g, " ").split(" ").filter(Boolean);
@@ -340,11 +343,11 @@ $("hits").addEventListener("click", e => { const b = e.target.closest("[data-k]"
 $("peek").addEventListener("click", () => { const c = E.chance(opts[at][2], S.mine); $("hint").hidden = false; $("hint").textContent = `Its database says ${c > .65 ? "yes" : c < .35 ? "no" : "it's borderline"} for ${name(S.mine)} (${pc(c)} chance of a yes).`; });
 $("deal").addEventListener("click", () => deal(S.turn));
 $("about-you").addEventListener("toggle", peeked);
-$("quit").addEventListener("click", () => { finish("quit"); show(); });
+$("quit").addEventListener("click", () => { S.reveal = false; if (lost()) S.extra = "shown"; else finish("quit"); show(); });
 $("other").addEventListener("click", () => { const h = $("others").hidden; $("truth").hidden = true; $("others").hidden = !h; $("other").setAttribute("aria-expanded", String(h)); });
 $("others").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { at = +b.dataset.i; draw(); } });
 $("undo").addEventListener("click", undo); $("fresh").addEventListener("click", () => reset());
-$("next").addEventListener("click", () => { if (over) deal(starter()); else { S.reveal = false; show(); } });
+$("next").addEventListener("click", () => { if (S.reveal) { S.reveal = false; show(); } else if (lost() && !S.extra) { S.extra = "on"; show(); } else if (over) deal(starter()); });
 const label = () => $("temp-is").textContent = TEMP[+$("temp").value][1];
 for (const id of ["temp", "only", "first"]) $(id).addEventListener("input", () => { setting[id] = id === "temp" ? +$(id).value : $(id).value; label(); write(SET, setting); });
 $("cog").addEventListener("click", () => { $("repeats").checked = setting.repeats; for (const id of ["temp", "only", "first"]) $(id).value = setting[id]; label(); offer(); $("settings").showModal(); }); $("set-done").addEventListener("click", () => $("settings").close());
@@ -352,7 +355,7 @@ $("settings").addEventListener("click", e => { if (e.target === $("settings")) $
 $("share").addEventListener("change", () => { setting.share = $("share").checked; write(SET, setting); });
 $("repeats").addEventListener("change", () => { setting.repeats = $("repeats").checked; write(SET, setting); });
 $("copy").addEventListener("click", async () => {
-  const rows = r => r.map(([kind, k, a], i) => `${i + 1}. ${say(kind, k)} ${WORD[a]}`), t = [S.mode === "play" ? `On its head: ${name(S.mine)}. On yours: ${over ? name(S.card) : "?"}` : $("seen").textContent, ...(S.mode === "play" ? [`Players: ${TEMP[S.temp][1]}, ${$("only").querySelector(`[value=${S.only}]`).textContent.toLowerCase()}`] : []), ...(S.yours.length ? ["Your questions", ...rows(S.yours), "Its questions"] : []), ...rows(S.log), over ? `${$("ask").textContent}. ${$("odds").textContent}`.trim() : "Unfinished"].join("\n");
+  const rows = r => r.map(([kind, k, a], i) => `${i + 1}. ${say(kind, k)} ${WORD[a]}`), t = [S.mode === "play" ? `On its head: ${name(S.mine)}. On yours: ${over && !unseen() ? name(S.card) : "?"}` : $("seen").textContent, ...(S.mode === "play" ? [`Players: ${TEMP[S.temp][1]}, ${$("only").querySelector(`[value=${S.only}]`).textContent.toLowerCase()}`] : []), ...(S.yours.length ? ["Your questions", ...rows(S.yours), "Its questions"] : []), ...rows(S.log), S.extra === "on" ? "The program won. Still guessing." : S.extra ? `The program won. ${$("ask").textContent}. ${S.extra === "found" ? $("odds").textContent : ""}`.trim() : over ? `${$("ask").textContent}. ${$("odds").textContent}`.trim() : "Unfinished"].join("\n");
   try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Couldn't copy"; }
 });
 addEventListener("keydown", e => { if (!S.on || $("answers").hidden || $("settings").open || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === "u") undo(); else if (k === "o" && !$("other").hidden) $("other").click(); else if (WORD[k]) answer(k); });
@@ -361,7 +364,7 @@ async function start() {
   try { const [P, Q] = await Promise.all(["players.json", "questions.json"].map(f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); }))); E = engine(P, Q); bank = Q.map((q, k) => ({text: q.text, words: words(q.text), ever: /ever/.test(q.text) ? 1 : 0, from: /^Am I from/.test(q.text) ? 1 : 0, size: 0})); E.share(E.prior(-1, E.used)).forEach((y, k) => bank[k].size = y); }
   catch { $("note").textContent = "Couldn't load the players. Check your connection and reload the page."; return; }
   const s = read(KEY, null);
-  if (s && Array.isArray(s.log)) { S = {...blank(), ...s}; if (S.on && !S.mode) S.mode = S.mine >= 0 ? "watch" : "help"; }
+  if (s && Array.isArray(s.log)) { S = {...blank(), ...s}; if (S.on && !S.mode) S.mode = S.mine >= 0 ? "watch" : "help"; if (s.end === "it" && s.extra === undefined) S.extra = "shown"; }
   $("note").textContent = ""; for (const b of $("home").querySelectorAll("button")) b.disabled = false;
   if (S.on) replay(); draw(); step();
 }
