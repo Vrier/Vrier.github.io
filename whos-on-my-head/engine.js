@@ -1,4 +1,4 @@
-// The engine of headband.py, in JavaScript. engine(players, questions) returns the functions the page uses.
+// The engine for Who's on my head?, a JavaScript version of the Python program. engine(players, questions) returns the functions the page uses.
 (root => {
   const K = {"sort_rate": [0.01, 0.9021875000000004, 0.005, 0.025], "pair_weights": [-0.4331416673927827, 0.8139649934110881, -0.2839735761018286, 0.1781167266637447], "value": [1.6768580907449238, 1.1652416847616596, -1.9368061807660306, 0.00033011172312913395, 1.38659975927237, 0.16277776400491162, -1.012649548536545]};
   const [S0, S1, S2, WRONG] = K.sort_rate, REPEAT = 0.05, lg = Math.log2;
