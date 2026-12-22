@@ -423,7 +423,7 @@ def page(slug, title, pdf, tests):
 <style>{CSS}</style>
 </head>
 <body>
-<header><div class="wrap"><a href="../../"><b>Thomas Stephen</b></a><a class="back" href="../../#misc">← All cheat sheets</a></div></header>
+<header><div class="wrap"><a href="../../"><b>Thomas Stephen</b></a><a class="back" href="../../#misc">← All posters</a></div></header>
 <main>
   <div class="wrap">
     <h1>{title}: references</h1>

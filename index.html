@@ -320,7 +320,7 @@
 
   /* ---- miscellaneous ---- */
   .misc-part + .misc-part{margin-top:clamp(40px,5vw,60px);padding-top:clamp(32px,4vw,44px);border-top:1px solid var(--rule);}
-  .misc-part h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;letter-spacing:-0.015em;margin:0 0 10px;}
+  .misc-part h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;line-height:1.25;letter-spacing:-0.015em;margin:0 0 10px;}
   .misc-lede{font-size:1.0rem;line-height:1.6;color:var(--ink-soft);margin:0 0 24px;max-width:62ch;}
   .misc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);}
   .misc-img, .misc-img img, .misc-game img{display:block;}
@@ -474,9 +474,9 @@
       <a href="#research">Research</a>
       <a href="#teaching">Teaching</a>
       <a href="#compose">COMPOSE</a>
+      <a href="#misc">Misc</a>
       <a href="#talks">Talks</a>
       <a href="#cv">CV</a>
-      <a href="#misc">Misc</a>
       <a href="#contact">Contact</a>
     </nav>
     <button type="button" class="navtoggle" id="navtoggle" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">Menu</button>
@@ -694,6 +694,59 @@
     </div>
   </section>
 
+  <!-- MISCELLANEOUS -->
+  <section id="misc">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">Miscellaneous</h2>
+      </div>
+      <div class="misc-part">
+        <h3>Reference posters of linguistic diagnostics</h3>
+        <p class="misc-lede">Each test comes with examples, what the result shows and a source. Size A2, portrait or landscape.</p>
+        <div class="misc-grid">
+        <div class="misc-card">
+          <a class="misc-img" href="files/Semantic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Semantic tests, portrait PDF"><img src="images/tests-semantics.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
+          <h4 class="misc-name">Semantic tests</h4>
+          <p class="misc-desc">Forty tests, from aktionsart and entailment to quantifiers and clause-embedding predicates.</p>
+          <div class="misc-btns">
+            <a href="files/Semantic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, semantic tests">Portrait ↗</a>
+            <a href="files/Semantic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, semantic tests">Landscape ↗</a>
+          </div>
+          <a class="misc-refs" href="tests/semantics/" aria-label="References for the semantic tests">References →</a>
+        </div>
+        <div class="misc-card">
+          <a class="misc-img" href="files/Syntactic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Syntactic tests, portrait PDF"><img src="images/tests-syntax.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
+          <h4 class="misc-name">Syntactic tests</h4>
+          <p class="misc-desc">Forty-five tests, from constituency and c&#8209;command to raising, ellipsis and islands.</p>
+          <div class="misc-btns">
+            <a href="files/Syntactic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, syntactic tests">Portrait ↗</a>
+            <a href="files/Syntactic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, syntactic tests">Landscape ↗</a>
+          </div>
+          <a class="misc-refs" href="tests/syntax/" aria-label="References for the syntactic tests">References →</a>
+        </div>
+        <div class="misc-card">
+          <a class="misc-img" href="files/Pragmatic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Pragmatic tests, portrait PDF"><img src="images/tests-pragmatics.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
+          <h4 class="misc-name">Pragmatic tests</h4>
+          <p class="misc-desc">Thirty-six tests, from presupposition and implicature to focus and speech acts.</p>
+          <div class="misc-btns">
+            <a href="files/Pragmatic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, pragmatic tests">Portrait ↗</a>
+            <a href="files/Pragmatic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, pragmatic tests">Landscape ↗</a>
+          </div>
+          <a class="misc-refs" href="tests/pragmatics/" aria-label="References for the pragmatic tests">References →</a>
+        </div>
+        </div>
+      </div>
+      <div class="misc-part">
+        <h3>Who&#39;s on my head?</h3>
+        <a class="misc-game" href="whos-on-my-head/">
+          <img src="images/whos-on-my-head.jpg" width="600" height="395" alt="" loading="lazy" decoding="async">
+          <span class="misc-gtext"><span class="misc-gdesc">A program that plays the footballer guessing game from the Tifo Football Podcast. Play against it, let it advise you in a real game, or watch it work out who is on its head. Unofficial.</span>
+          <span class="misc-ext">Play →</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- TALKS -->
   <section id="talks">
     <div class="wrap">
@@ -759,59 +812,6 @@
           <a class="btn ghost" href="cv/">View online <span class="ar">→</span></a>
           <a class="btn" href="files/Thomas-Stephen-CV.pdf" target="_blank" rel="noopener">Download CV <span class="ar">↗</span></a>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MISCELLANEOUS -->
-  <section id="misc">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="sec-title">Miscellaneous</h2>
-      </div>
-      <div class="misc-part">
-        <h3>Linguistic tests</h3>
-        <p class="misc-lede">A2 cheat sheets. Each test comes with examples, what the result shows and a source.</p>
-        <div class="misc-grid">
-        <div class="misc-card">
-          <a class="misc-img" href="files/Semantic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Semantic tests, portrait PDF"><img src="images/tests-semantics.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
-          <h4 class="misc-name">Semantic tests</h4>
-          <p class="misc-desc">Forty tests, from aktionsart and entailment to quantifiers and clause-embedding predicates.</p>
-          <div class="misc-btns">
-            <a href="files/Semantic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, semantic tests">Portrait ↗</a>
-            <a href="files/Semantic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, semantic tests">Landscape ↗</a>
-          </div>
-          <a class="misc-refs" href="tests/semantics/" aria-label="References for the semantic tests">References →</a>
-        </div>
-        <div class="misc-card">
-          <a class="misc-img" href="files/Syntactic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Syntactic tests, portrait PDF"><img src="images/tests-syntax.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
-          <h4 class="misc-name">Syntactic tests</h4>
-          <p class="misc-desc">Forty-five tests, from constituency and c&#8209;command to raising, ellipsis and islands.</p>
-          <div class="misc-btns">
-            <a href="files/Syntactic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, syntactic tests">Portrait ↗</a>
-            <a href="files/Syntactic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, syntactic tests">Landscape ↗</a>
-          </div>
-          <a class="misc-refs" href="tests/syntax/" aria-label="References for the syntactic tests">References →</a>
-        </div>
-        <div class="misc-card">
-          <a class="misc-img" href="files/Pragmatic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Pragmatic tests, portrait PDF"><img src="images/tests-pragmatics.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
-          <h4 class="misc-name">Pragmatic tests</h4>
-          <p class="misc-desc">Thirty-six tests, from presupposition and implicature to focus and speech acts.</p>
-          <div class="misc-btns">
-            <a href="files/Pragmatic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, pragmatic tests">Portrait ↗</a>
-            <a href="files/Pragmatic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, pragmatic tests">Landscape ↗</a>
-          </div>
-          <a class="misc-refs" href="tests/pragmatics/" aria-label="References for the pragmatic tests">References →</a>
-        </div>
-        </div>
-      </div>
-      <div class="misc-part">
-        <h3>Who&#39;s on my head?</h3>
-        <a class="misc-game" href="whos-on-my-head/">
-          <img src="images/whos-on-my-head.jpg" width="600" height="395" alt="" loading="lazy" decoding="async">
-          <span class="misc-gtext"><span class="misc-gdesc">A program that plays the footballer guessing game from the Tifo Football Podcast. Play against it, let it advise you in a real game, or watch it work out who is on its head. Unofficial.</span>
-          <span class="misc-ext">Play →</span></span>
-        </a>
       </div>
     </div>
   </section>
