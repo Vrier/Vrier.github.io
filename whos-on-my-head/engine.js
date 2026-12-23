@@ -1,6 +1,6 @@
 // The engine for Who's on my head?, a JavaScript version of the Python program. engine(players, questions) returns the functions the page uses.
 (root => {
-  const K = {"sort_rate": [0.01, 0.8931250000000002, 0.005, 0.025], "pair_weights": [-0.4185393254480365, 0.7946582635114244, -0.27790089217488334, 0.17925129014908234], "value": [1.6768580907449238, 1.1652416847616596, -1.9368061807660306, 0.00033011172312913395, 1.38659975927237, 0.16277776400491162, -1.012649548536545]};
+  const K = {"sort_rate": [0.01, 0.8931250000000002, 0.005, 0.025], "pair_weights": [-0.4208222422402477, 0.794509469545368, -0.278124420749825, 0.17900421339304437], "value": [1.6768580907449238, 1.1652416847616596, -1.9368061807660306, 0.00033011172312913395, 1.38659975927237, 0.16277776400491162, -1.012649548536545]};
   const [S0, S1, S2, WRONG] = K.sort_rate, REPEAT = 0.05, lg = Math.log2;
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const fold = s => s.toLowerCase().replace(/[øđłßı]/g, c => ({ø: "o", đ: "d", ł: "l", ß: "ss", ı: "i"})[c]).normalize("NFKD").replace(/\p{M}/gu, "").trim();
