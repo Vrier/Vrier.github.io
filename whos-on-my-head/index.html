@@ -59,21 +59,22 @@ dialog .main{width:100%;margin-top:18px}
   <select id="only"><option value="all">Everyone</option><option value="active">Still playing</option><option value="pl">In the Premier League now</option></select>
   <label for="first">Who goes first</label>
   <select id="first"><option value="turns">Take turns</option><option value="you">You</option><option value="it">The program</option></select>
-  <label class="check"><input type="checkbox" id="repeats" role="switch"><span>Include players from earlier Tifo games<small>No one has been used twice, so they are normally made 20 times less likely.</small></span></label>
+  <label class="check"><input type="checkbox" id="repeats" role="switch"><span>Include players from earlier Tifo games<small>If you turn this off they are 20 times less likely, as no one has come up in two games so far.</small></span></label>
   <label class="check" id="share-row" hidden><input type="checkbox" id="share" role="switch"><span>Share my games<small>Sends each finished game to Thomas Stephen, who made this page and may use it in his research. No name goes with it.</small></span></label>
   <button type="button" class="main" id="set-done">Done</button>
 </dialog>
 <div id="home">
   <button class="main" data-mode="play" disabled>Play against it<small>You each have a footballer on your head. The first to name theirs wins.</small></button>
   <button data-mode="help" disabled>Play using it<small>You're in a real game, and it tells you what to ask.</small></button>
-  <button data-mode="watch" disabled>Watch it play<small>Put a footballer on its head and see how it gets there.</small></button>
+  <button data-mode="watch" disabled>Watch it play<small>Name the footballers yourself or have them picked at random, and see how it gets there.</small></button>
   <p id="note" role="status">Loading players</p>
 </div>
 <form id="setup" autocomplete="off" novalidate hidden>
-  <div id="for-watch"><label for="mine">Who's on its head? <small>Leave blank for a surprise</small></label>
+  <div id="for-watch"><label for="mine">Who's on its head? <small>Leave blank for a random one</small></label>
   <div class="pick"><input id="mine" placeholder="Cole Palmer" role="combobox" aria-expanded="false" aria-controls="mine-list" autocapitalize="words" spellcheck="false"><ul id="mine-list" role="listbox" hidden></ul></div></div>
-  <label for="card">Who's on the opponent's head? <small>Leave blank if there isn't one to see</small></label>
+  <label for="card">Who's on the opponent's head? <small id="card-note">Leave blank if there isn't one to see</small></label>
   <div class="pick"><input id="card" placeholder="Harry Kane" role="combobox" aria-expanded="false" aria-controls="card-list" autocapitalize="words" spellcheck="false"><ul id="card-list" role="listbox" hidden></ul></div>
+  <button type="button" class="link" id="pair">Pick two at random</button>
   <button class="main" id="start">Start</button>
   <p id="wrong" role="status"></p>
   <button type="button" class="link" id="back">Back</button>
@@ -175,7 +176,8 @@ const GAMES = "https://compose.tstephen.com/api/whos/games", DATA = "2026-12-22"
 // mode: play, help or watch. card: the player it can see. mine: the player on its own head, if known. log: its questions. yours: your questions, in play mode.
 const BLANK = {mode: "", card: -1, mine: -1, repeats: false, temp: 2, only: "all", skip: [], log: [], yours: [], turn: "it", end: "", reveal: false, truth: -1, on: false, share: false, began: "unknown", gid: "", sent: "", hint: false, extra: ""}, blank = () => ({...BLANK, skip: [], log: [], yours: []});
 const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(k))}; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let E, S = blank(), setting = read(SET, {repeats: false, temp: 2, only: "all", first: "turns", share: false}), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
+// settings without a v were saved when players from earlier games were left out by default
+let E, S = blank(), setting = (s => s.v ? s : {...s, repeats: true, v: 1})(read(SET, {temp: 2, only: "all", first: "turns", share: false})), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
 // The stand: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
 const FONT = {"?": "eh1246044", A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhf", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", V: "hhhhha4", W: "hhhllra", X: "hha4ahh", Y: "hha4444", Z: "v1248gv"}, COLS = 37, ROWS = 11;
 const late = x => `style="animation-delay:${Math.round(600 + x * 6.5)}ms"`;          // a wave runs along the stand: each column of cards, and each fan, a little after the last
@@ -224,7 +226,7 @@ const list = (id, rows) => $(id).innerHTML = rows.map(([kind, k, a], i) => `<li>
 const count = n => `${n} question${n === 1 ? "" : "s"}`, STAND = {y: "YES", n: "NO", s: "SORTA", t: "SORTA"};
 function side(id, now, note, held, n) { const e = $(id), h = e.querySelector(".held"); e.classList.toggle("now", now); e.querySelector("span").textContent = note; h.textContent = held; h.classList.toggle("un", held === "?"); e.querySelector(".n").textContent = count(n); }
 function draw() {
-  $("home").hidden = S.on || !!S.mode; $("setup").hidden = S.on || !S.mode; $("for-watch").hidden = S.mode !== "watch"; $("game").hidden = !S.on; $("fresh").hidden = !S.on; document.querySelector("header").classList.toggle("on", S.on); if (!S.on) { tifo("?"); return; }
+  $("home").hidden = S.on || !!S.mode; $("setup").hidden = S.on || !S.mode; $("for-watch").hidden = $("pair").hidden = S.mode !== "watch"; $("card-note").textContent = S.mode === "watch" ? "Leave blank for a random one" : "Leave blank if there isn't one to see"; $("game").hidden = !S.on; $("fresh").hidden = !S.on; document.querySelector("header").classList.toggle("on", S.on); if (!S.on) { tifo("?"); return; }
   const play = S.mode === "play", watch = S.mode === "watch", n = S.log.length, last = S.log[n - 1], o = opts[at], mineLast = S.yours[S.yours.length - 1];
   const on = play && S.extra === "on", ask = play && lost() && !S.extra, found = play && S.extra === "found";
   const reveal = play && (!over || on) && S.reveal && !!mineLast, you = play && !reveal && (on || !over && S.turn === "you"), got = over && !!last && last[0] === "guess" && last[2] === "y" && S.end !== "you", won = got && !on, done = play && over && !on;
@@ -308,6 +310,7 @@ function reset(mode = "") { clearTimeout(timer); S = {...blank(), mode}; keep();
 
 // Play against it: deal two players the way the producer would, then take turns
 function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; $("inside").open = $("about-you").open = false; group = "Career"; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = S.began = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
+const two = (mine, card, g) => { if (card < 0) card = E.draw(dealt(mine, g)); return [mine < 0 ? E.draw(dealt(card, g)) : mine, card]; };       // whichever of the two is missing is drawn to go with the other
 const starter = () => setting.first !== "turns" ? setting.first : (tally.you + tally.it) % 2 ? "it" : "you";
 function put(kind, k) {                                                // your question, answered from its database
   const c = kind === "ask" ? E.chance(k, S.card) : +(name(k) === name(S.card)), a = kind === "ask" && E.unknown(k, S.card) ? "?" : c > .65 ? "y" : c < .35 ? "n" : c >= .5 ? "s" : "t";
@@ -350,13 +353,14 @@ function picker(id) {                                                  // a name
 const card = picker("card"), mine = picker("mine"), real = picker("real");
 $("was").addEventListener("click", () => { const h = $("truth").hidden; $("truth").hidden = !h; $("others").hidden = true; $("was").setAttribute("aria-expanded", String(h)); $("unknown").textContent = ""; if (h) { $("real").value = ""; $("real").focus(); } });
 $("truth").addEventListener("submit", e => { e.preventDefault(); const i = real(); if (i === null || i < 0) $("unknown").textContent = $("real").value.trim() ? `${$("real").value.trim()} isn't in its database, so it could never have got him.` : "Type the footballer's name."; else if (i === S.card) $("unknown").textContent = "That's the card on your opponent's head."; else { S.truth = i; $("real").blur(); show(); } });
+$("pair").addEventListener("click", () => { if (!E) return; const [m, c] = two(-1, -1, {...blank(), ...setting}); $("mine").value = name(m); $("card").value = name(c); $("wrong").textContent = ""; });
 $("home").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b || !E) return; if (b.dataset.mode === "play") deal(starter()); else { reset(b.dataset.mode); (b.dataset.mode === "watch" ? $("mine") : $("card")).focus({preventScroll: true}); } });
 $("setup").addEventListener("submit", e => {
   e.preventDefault(); if (!E) return; const c = card(); let m = S.mode === "watch" ? mine() : -1;
   const lost = [m === null && $("mine").value, c === null && $("card").value].filter(Boolean);
-  if (lost.length) { $("wrong").textContent = `I don't know ${lost.join(" or ")}. Check the spelling, or clear the box to carry on without.`; return; }
+  if (lost.length) { $("wrong").textContent = `I don't know ${lost.join(" or ")}. Check the spelling, or clear the box to ${S.mode === "watch" ? "have one picked" : "carry on without"}.`; return; }
   if (m >= 0 && m === c) { $("wrong").textContent = "Pick two different footballers."; return; }
-  S = {...blank(), ...setting, mode: S.mode, card: c, on: true}; if (S.mode === "watch" && m < 0) m = E.draw(dealt(c, S)); S.mine = m; document.activeElement?.blur(); show();
+  S = {...blank(), ...setting, mode: S.mode, card: c, on: true}; if (S.mode === "watch") [m, S.card] = two(m, c, S); S.mine = m; document.activeElement?.blur(); show();
 });
 $("back").addEventListener("click", () => reset());
 $("answers").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
