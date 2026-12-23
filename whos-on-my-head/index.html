@@ -82,7 +82,7 @@ dialog .main{width:100%;margin-top:18px}
 </form>
 <style>
 #card-q{background:var(--card);border-radius:4px;padding:20px 18px;margin:16px 0 14px;min-height:164px;transform:rotate(-.7deg);display:grid;align-content:space-between;gap:16px;box-shadow:4px 6px 0 var(--bar)}
-.q{font-size:clamp(30px,8.6vw,42px)}#card-q p{margin:0}#card-q #plain{font-size:16px;line-height:1.35}#hits small{display:block;font-weight:400;font-size:15px;line-height:1.35;margin-top:2px}
+.q{font-size:clamp(30px,8.6vw,42px)}#card-q p{margin:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.row .main{min-height:64px;font-size:22px}.row.three{grid-template-columns:1fr 1fr 1fr}.three button{font-weight:600;font-size:16px;line-height:1.2;padding:8px 4px}
 #credit{font-size:14px;margin:36px 0 0}
 .foot{display:flex;flex-wrap:wrap;gap:4px 22px}
@@ -105,7 +105,7 @@ dialog .main{width:100%;margin-top:18px}
   </div>
   <div id="facts" hidden aria-label="What you know about your footballer"></div>
   <button class="link" id="deal" hidden>Deal two different players</button>
-  <div id="card-q" aria-live="polite"><p id="lead"></p><p class="q" id="ask"></p><p id="plain" hidden></p><p id="odds"></p></div>
+  <div id="card-q" aria-live="polite"><p id="lead"></p><p class="q" id="ask"></p><p id="odds"></p></div>
   <button class="main wide" id="next" hidden></button>
   <div id="composer" hidden><label class="q" for="yours">What do you want to ask?</label>
     <div id="groups" role="group" aria-label="Kinds of question"></div>
@@ -144,7 +144,7 @@ dialog .main{width:100%;margin-top:18px}
 <h3>What people say</h3>
 <p>Each of the 1,050 questions has a probability of yes, no and "sort of" for every player. Most of these are close to certain. Words like <i>attacking</i> and <i>north</i> have borderline cases, and there the probability of a yes depends on how clear a case the player is, in the spirit of Lakoff (1973). How well each position fits a word like <i>attacking</i>, and each town a word like <i>north</i>, was judged by the language model and adjusted to the answers given on the podcast. An answer of "sort of" makes the borderline players more likely. For the questions about transfer value, the program assumes that people know the figures only roughly. For the questions about shirt colours, the probability of a yes depends on how much of the home shirt is that colour, so AC Milan are a borderline case of a team in red.</p>
 <h3>Which question to ask</h3>
-<p>The program estimates how many questions would be left after each possible answer to its 40 most informative questions, and looks one question further for the best few. It names a player when that is expected to be quicker than asking anything else. In simulated games with players from the podcast it takes 10.4 questions on average. With the fun wording turned on under Settings, it asks a fun question instead whenever one is as good as the best, or within a tenth of a question of it. In the same simulations this makes no difference to the length of a game. Every fun question comes down to a fact such as a birth date or a club, which is shown underneath it.</p>
+<p>The program estimates how many questions would be left after each possible answer to its 40 most informative questions, and looks one question further for the best few. It names a player when that is expected to be quicker than asking anything else. In simulated games with players from the podcast it takes 10.4 questions on average. With the fun wording turned on under Settings, it asks a fun question instead whenever one is as good as the best, or within a tenth of a question of it. In the same simulations this makes no difference to the length of a game. Every fun question comes down to a fact such as a birth date or a club.</p>
 <p>Expected information gain is a common measure of the quality of a question in studies of how people ask them (Rothe, Lake and Gureckis 2018), and Jedynak, Frazier and Sznitman (2012) study the best policies for twenty questions with unreliable answers. Grand et al. (2026) combine the measure with language models in Guess Who? and Battleship.</p>
 <h3>Which players are dealt</h3>
 <p>When you play against the program, both footballers are drawn at random from the priors, the second one given the first. The setting for obscurity is a temperature: the priors are raised to the power 1/<i>T</i>, with <i>T</i> running from 0.5 for famous players, through 1 for the kind of player used on the podcast, to 3 for very obscure ones. The program starts from the same adjusted probabilities, so it knows as much about the deal as you do.</p>
@@ -196,7 +196,6 @@ function tifo(text, won) {
 const initials = name => { const w = name.toLowerCase().replace(/ø/g, "o").replace(/đ/g, "d").replace(/ł/g, "l").normalize("NFKD").replace(/[^a-z\s-]/g, "").toUpperCase().split(/[\s-]+/).filter(Boolean); return w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] || "?")[0]; };
 // f: use the fun wording, if the question has one. A question with a plain field was written to be fun, and that field says what it comes down to.
 const say = (kind, k, f = S.fun) => kind === "guess" ? `Am I ${E.players[k].name}?` : f && E.questions[k].fun || E.questions[k].text.replace(/ (in|from) (Netherlands|United|Czech|People's|Democratic)/, " $1 the $2");
-const plainly = (kind, k, f = S.fun) => { const q = kind === "ask" && E.questions[k]; return !q ? "" : q.plain?.replace(/^Has played for one of (?=.*:)/, "") || (f && q.fun ? say(kind, k, false) : ""); };
 const keep = () => write(KEY, S), name = i => E.players[i].name, pool = () => S.repeats ? [] : E.used;
 
 // How players are dealt: the producer model raised to the power 1/T and cut down to the players allowed. In play mode the program's own beliefs start from the same place.
@@ -244,7 +243,6 @@ function draw() {
   $("lead").textContent = reveal ? say(mineLast[0], mineLast[1], mineLast[3]) : done ? "" : play ? "The program asks" : "";
   $("ask").textContent = done ? (S.end === "you" ? "You win" : ask ? "The program wins" : `You were ${name(S.card)}`) : reveal ? mineLast[2] === "?" ? "It doesn't know" : WORD[mineLast[2]].replace(", more yes", "").replace(", more no", "") : won ? `${name(last[1])}, in ${count(n)}` : S.truth >= 0 ? `It was ${name(S.truth)}` : over ? "I give up" : you ? "" : say(o[1], o[2]);
   $("odds").textContent = found ? `You got there in ${count(S.yours.length)}. The program needed ${n}.` : done ? `Score so far: you ${tally.you}, program ${tally.it}` : reveal ? (mineLast[2] === "s" ? "It's a borderline case, closer to yes." : mineLast[2] === "t" ? "It's a borderline case, closer to no." : mineLast[2] === "?" ? E.questions[mineLast[1]].plain ? "Its data doesn't say." : /worth/.test(say(mineLast[0], mineLast[1], false)) ? "Its data has no value for him." : "Its data doesn't have his club or its colours." : "") : S.truth >= 0 ? `It had asked ${count(n)}.` : over || you ? "" : play ? `Answer for ${name(S.mine)}` : `Question ${n + 1}. Chance of a yes: ${pc(o[3])}`;
-  const also = !over && !reveal && !you && o ? plainly(o[1], o[2]) : reveal ? plainly(mineLast[0], mineLast[1], mineLast[3]) : ""; $("plain").hidden = !also; $("plain").textContent = also;
   $("next").hidden = !reveal && !done; $("next").textContent = ask ? "Keep guessing" : done ? "Play again" : on ? "Ask another question" : "On to the program's question";
   $("composer").hidden = !you; if (you) hits();
   $("answers").hidden = over || watch || you || reveal; $("soft").hidden = !over && !!o && o[1] === "guess"; $("dunno").textContent = play ? "I don't know" : "They don't know"; $("hint").hidden = true;
@@ -357,7 +355,7 @@ function hits() {
     const who = text.replace(/^\s*am i\s+/i, "").replace(/\?/g, "").trim(); if (who.length > 2) rows = rows.concat(E.suggest(who, rows.length > 3 ? 2 : 4).map(i => ["guess", i]));
   }
   rows = rows.filter(([kind, k]) => !done.has(kind + k)); $("more").hidden = typed || rows.length <= shown; if (!typed) rows = rows.slice(0, shown);
-  $("hits").innerHTML = rows.map(([kind, k]) => { const f = +(fun || kind === "ask" && !!E.questions[k].plain), m = plainly(kind, k, f); return `<button type="button" data-kind="${kind}" data-k="${k}" data-f="${f}">${esc(say(kind, k, f))}${m ? `<small>${esc(m)}</small>` : ""}</button>`; }).join("") || (guess ? "<p>Type a name to guess. If you're wrong, it still counts as a question.</p>" : !typed ? "<p>You've asked all of these.</p>" : "<p>It can't answer that one. Try a club, a country, a position, the year you were born, a shirt colour, a value, or a name.</p>");
+  $("hits").innerHTML = rows.map(([kind, k]) => { const f = +(fun || kind === "ask" && !!E.questions[k].plain); return `<button type="button" data-kind="${kind}" data-k="${k}" data-f="${f}">${esc(say(kind, k, f))}</button>`; }).join("") || (guess ? "<p>Type a name to guess. If you're wrong, it still counts as a question.</p>" : !typed ? "<p>You've asked all of these.</p>" : "<p>It can't answer that one. Try a club, a country, a position, the year you were born, a shirt colour, a value, or a name.</p>");
 }
 
 function picker(id) {                                                  // a name box with suggestions
