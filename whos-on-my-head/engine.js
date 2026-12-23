@@ -72,9 +72,13 @@
       return out.sort((a, b) => a[0] - b[0]);
     }
     const weigh = (p, j, k) => p.map((x, i) => x * (FZ[j] ? FZ[j].A[k][i] : has(j, i) ? T[k] : F[k]));
+    // the questions that were written to be fun: left out unless asked for, and then taken whenever one is as good as the best, give or take SLACK
+    const extra = new Set(questions.flatMap((q, j) => q.plain ? [j] : [])), SLACK = .1, light = o => o[1] === "guess" || !!questions[o[2]].fun;
     // options(), with the best few checked one question further
-    function think(p, asked, top = 6) {
-      const out = options(p, asked); if (out.length < 2) return out;
+    function think(p, asked, fun = false, top = 6) {
+      if (!fun && extra.size) asked = new Set([...asked, ...extra]);
+      let out = options(p, asked); if (out.length < 2) return out;
+      if (fun) { const good = out.filter(light); if (good.some(o => o[1] === "ask" && o[0] <= out[0][0] + SLACK)) out = good.concat(out.filter(o => !light(o))); top = Math.min(top, good.length || top); }
       const deep = out.slice(0, top).map(([c0, kind, k, y]) => {
         let c = 1;
         if (kind === "guess") { const q = p.slice(); q[k] = 0; c += (1 - y) * options(norm(q), asked, 20, 1e-4)[0][0]; }
