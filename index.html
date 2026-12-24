@@ -193,7 +193,7 @@
   .feature{margin-top:40px;background:var(--paper-2);border:1px solid var(--rule);padding:30px 30px;display:grid;
     grid-template-columns:1fr;gap:14px;}
   .feature .ftag{font-family:var(--mono);font-size:0.75rem;letter-spacing:0.07em;text-transform:uppercase;color:var(--accent-deep);}
-  .feature h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;letter-spacing:-0.015em;margin:0;}
+  .feature h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;line-height:1.3;letter-spacing:-0.015em;margin:0;}
   .feature h3 .feat-link{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .16s;}
   .feature h3 .feat-link:hover{color:var(--accent-deep);}
   .feature h3 .feat-link .lk{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0.5;}
@@ -323,16 +323,14 @@
 
   /* ---- miscellaneous ---- */
   .misc-part + .misc-part{margin-top:clamp(40px,5vw,60px);padding-top:clamp(32px,4vw,44px);border-top:1px solid var(--rule);}
-  .misc-part h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;line-height:1.25;letter-spacing:-0.015em;margin:0 0 10px;}
-  .misc-lede{font-size:1.0rem;line-height:1.6;color:var(--ink-soft);margin:0 0 24px;max-width:62ch;}
+  .misc-part h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;line-height:1.25;letter-spacing:-0.015em;margin:0 0 22px;}
   .misc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);}
   .misc-img, .misc-img img, .misc-game img{display:block;}
   .misc-img img, .misc-game img{width:100%;height:auto;border:1px solid var(--rule);transition:border-color .16s;}
   .misc-img{margin-bottom:14px;}
   .misc-img:hover img, .misc-game:hover img{border-color:var(--accent);}
-  .misc-card .misc-name{font-family:var(--sans);font-weight:600;font-size:1rem;letter-spacing:-0.01em;margin:0;}
+  .misc-card .misc-name{font-family:var(--sans);font-weight:600;font-size:1rem;letter-spacing:-0.01em;margin:0 0 12px;}
   .misc-ext{font-family:var(--mono);font-size:0.78rem;color:var(--accent-deep);white-space:nowrap;}
-  .misc-desc{font-size:0.93rem;line-height:1.5;color:var(--ink-soft);margin:6px 0 12px;}
   .misc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
   .misc-btns a{font-family:var(--mono);font-size:0.78rem;line-height:1.3;text-decoration:none;color:var(--ink);border:1px solid var(--rule-strong);padding:7px 10px;white-space:nowrap;transition:background .16s,border-color .16s;}
   .misc-btns a:hover{background:var(--accent-soft);border-color:var(--accent);}
@@ -623,6 +621,12 @@
         </div>
       </div>
       <div class="feature" data-kw="formal-semantics compositionality type-theory">
+        <span class="ftag">Summer school · ESSLLI 2027</span>
+        <h3>Compositional Semantics of Natural Language: A Practical Introduction</h3>
+        <div class="meta">38th European Summer School in Logic, Language, and Information, Foundational Courses · Tartu 2027</div>
+        <p>An introduction to formal compositional semantics for logicians, computer scientists and philosophers, built around Coppock and Champollion's <em>Invitation to Formal Semantics</em>. Students work through derivations in <a href="https://compose.tstephen.com/" target="_blank" rel="noopener">COMPOSE</a>.</p>
+      </div>
+      <div class="feature" data-kw="formal-semantics compositionality type-theory">
         <span class="ftag">Summer school · ESSLLI 2026</span>
         <h3><a class="feat-link" href="https://2026.esslli.eu/courses-workshops-accepted/course-information.html#C60" target="_blank" rel="noopener">The Function of Composition <svg class="lk" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
         <div class="meta">37th European Summer School in Logic, Language, and Information, Advanced Courses · Prague 2026 · with <a href="https://faustocarcassi.com/" target="_blank" rel="noopener">Fausto Carcassi</a></div>
@@ -702,12 +706,10 @@
       </div>
       <div class="misc-part">
         <h3>Reference posters of linguistic diagnostics</h3>
-        <p class="misc-lede">Each test comes with examples, what the result shows and a source. Size A2, portrait or landscape.</p>
         <div class="misc-grid">
         <div class="misc-card">
           <a class="misc-img" href="files/Semantic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Semantic tests, portrait PDF"><img src="images/tests-semantics.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
           <h4 class="misc-name">Semantic tests</h4>
-          <p class="misc-desc">Forty tests, from aktionsart and entailment to quantifiers and clause-embedding predicates.</p>
           <div class="misc-btns">
             <a href="files/Semantic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, semantic tests">Portrait ↗</a>
             <a href="files/Semantic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, semantic tests">Landscape ↗</a>
@@ -717,7 +719,6 @@
         <div class="misc-card">
           <a class="misc-img" href="files/Syntactic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Syntactic tests, portrait PDF"><img src="images/tests-syntax.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
           <h4 class="misc-name">Syntactic tests</h4>
-          <p class="misc-desc">Forty-five tests, from constituency and c&#8209;command to raising, ellipsis and islands.</p>
           <div class="misc-btns">
             <a href="files/Syntactic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, syntactic tests">Portrait ↗</a>
             <a href="files/Syntactic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, syntactic tests">Landscape ↗</a>
@@ -727,7 +728,6 @@
         <div class="misc-card">
           <a class="misc-img" href="files/Pragmatic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Pragmatic tests, portrait PDF"><img src="images/tests-pragmatics.jpg" width="600" height="849" alt="" loading="lazy" decoding="async"></a>
           <h4 class="misc-name">Pragmatic tests</h4>
-          <p class="misc-desc">Thirty-six tests, from presupposition and implicature to focus and speech acts.</p>
           <div class="misc-btns">
             <a href="files/Pragmatic-Tests-Portrait.pdf" target="_blank" rel="noopener" aria-label="Portrait PDF, pragmatic tests">Portrait ↗</a>
             <a href="files/Pragmatic-Tests-Landscape.pdf" target="_blank" rel="noopener" aria-label="Landscape PDF, pragmatic tests">Landscape ↗</a>
@@ -788,6 +788,7 @@
           <div class="cvs-row"><div class="when">2023–2024</div><div><div class="what">Lecturer in Linguistics (Semantics)</div><div class="where">Queen Mary University of London</div></div></div>
           <div class="cvs-row"><div class="when">2017–2023</div><div><div class="what">Tutor in Linguistics and Philosophy</div><div class="where">University of Edinburgh</div></div></div>
           <h3>Summer School Teaching</h3>
+          <div class="cvs-row"><div class="when">2027</div><div><div class="what">Compositional Semantics of Natural Language: A Practical Introduction</div><div class="where">38th European Summer School in Logic, Language, and Information, Foundational Courses</div><div class="where">Tartu</div></div></div>
           <div class="cvs-row"><div class="when">2026</div><div><div class="what"><a href="https://2026.esslli.eu/courses-workshops-accepted/course-information.html#C60" target="_blank" rel="noopener">The Function of Composition</a>, with <a href="https://faustocarcassi.com/" target="_blank" rel="noopener">Fausto Carcassi</a></div><div class="where">37th European Summer School in Logic, Language, and Information, Advanced Courses</div><div class="where">Prague</div></div></div>
           <h3>Reviewer</h3>
           <ul class="cvs-list"><li>Oxford University Press</li><li>Amsterdam Colloquium</li><li>Western Canadian Philosophy Association</li></ul>

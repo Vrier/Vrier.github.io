@@ -196,6 +196,13 @@ sections:
             detail: "supervised students have gone on to PhD and Masters programmes at Oxford, Harvard, MIT, UCL and Edinburgh"
       - title: "Summer Schools"
         items:
+          - when: "2027"
+            what: "Compositional Semantics of Natural Language: A Practical Introduction"
+            detail: "38th European Summer School in Logic, Language, and Information, Foundational Courses"
+            where: "Tartu"
+            tag: "ESSLLI 2027"
+            kw: [formal-semantics, compositionality, type-theory]
+            blurb: "An introduction to formal compositional semantics for logicians, computer scientists and philosophers, built around Coppock and Champollion's *Invitation to Formal Semantics*. Students work through derivations in [COMPOSE](https://compose.tstephen.com/)."
           - when: "2026"
             what: "[The Function of Composition](https://2026.esslli.eu/courses-workshops-accepted/course-information.html#C60), with [Fausto Carcassi](https://faustocarcassi.com/)"
             detail: "37th European Summer School in Logic, Language, and Information, Advanced Courses"
