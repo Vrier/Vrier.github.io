@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who's on my head? A short game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.tstephen.com/whos-on-my-head/">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- The short game in a frame on the homepage. It uses the full game's engine.js and a small list of players, mini.json, made by mini.py.
+     It keeps nothing and sends nothing. -->
+<style>
+:root{color-scheme:light;--bg:#a9d8f0;--ink:#4a0d20;--card:#fff;--fill:#6d1530;--on:#fff;--bar:#8cc6e4;--a:#6d1530;--b:#7d1d3a;--up:#fff;--crowd:#4a0d20}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Sofia Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+#tifo{display:block;width:100%;flex:none;background:var(--crowd)}
+#tifo rect{fill:var(--a);transition:fill .28s}#tifo .b{fill:var(--b)}#tifo .up{fill:var(--up)}#tifo path{fill:var(--crowd)}
+#tifo.won rect{fill:var(--up)}#tifo.won .b{fill:#a9d8f0}#tifo.won .up{fill:var(--a)}
+main{flex:1;display:flex;flex-direction:column;padding:12px 18px 14px}
+p,h1{margin:0}
+#top{display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:15px;font-weight:600}
+#card{flex:1 1 0;min-height:118px;background:var(--card);border-radius:4px;padding:14px 16px;margin:4px 3px 16px 0;display:flex;flex-direction:column;justify-content:center;gap:6px;transform:rotate(-.6deg);box-shadow:4px 5px 0 var(--bar)}
+#card:focus{outline:none}
+#ask{font:800 30px/1.08 "Sofia Sans Condensed","Arial Narrow",sans-serif;text-wrap:balance;overflow-wrap:anywhere}#ask.long{font-size:25px}
+#lead,#tail{font-size:15px}#lead:empty,#tail:empty{display:none}
+button,.go{font:inherit;color:inherit;font-weight:700;min-height:44px;border-radius:5px;border:2px solid var(--fill);background:none;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+.main{background:var(--fill);color:var(--on)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .main{min-height:50px;font-size:19px}.grid.one{grid-template-columns:1fr}.grid.guess .main{min-height:102px;font-size:22px}
+.go{display:grid;place-items:center;text-align:center;text-decoration:none}
+.link{border:0;padding:0 2px;min-height:32px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+@media(hover:hover){button:not(.link):hover,.go:hover{border-color:var(--ink)}.main:hover{background:var(--ink)}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#sus{margin-top:14px}#sus h2{font-size:15px;font-weight:600;margin:0 0 6px}
+#likely{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+#likely li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:4px 10px;border-radius:5px;overflow:hidden;isolation:isolate}
+#likely i{position:absolute;inset:0 auto 0 0;background:var(--bar);z-index:-1;border-radius:5px;transition:width .3s}
+#likely span:first-of-type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){main{padding:10px 14px 12px}#ask{font-size:27px}#ask.long{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="tifo" viewBox="0 0 470 100" role="img" aria-label="Fans holding up cards"></svg>
+<main>
+  <div id="top"><p id="count"></p><button type="button" class="link" id="undo" hidden>Undo</button></div>
+  <div id="card" tabindex="-1" aria-live="polite"><p id="lead"></p><h1 id="ask">Loading players</h1><p id="tail"></p></div>
+  <div class="grid" id="answers" hidden>
+    <button type="button" class="main" data-a="y">Yes</button><button type="button" class="main" data-a="n">No</button>
+    <button type="button" class="soft" data-a="s">Sort of</button><button type="button" class="soft" data-a="?">Don't know</button>
+  </div>
+  <div class="grid one" id="end" hidden><button type="button" class="main" id="again">Play again</button><a class="go" href="./" target="_top">Play against it in the full game</a></div>
+  <section id="sus"><h2 id="left">Who I think I am</h2><ol id="likely"></ol></section>
+</main>
+<noscript><p style="padding:18px">The game needs JavaScript.</p></noscript>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pc = x => x < .01 ? "<1%" : x > .99 && x < .9995 ? ">99%" : Math.round(100 * x) + "%";
+// FLAT: visitors think of famous players more evenly than the podcast does. NEAR: questions this close to the best are as good, so games differ. LIMIT: when it gives up.
+const FLAT = 2, NEAR = .08, LIMIT = 25;
+let E, start, total, log = [], move, seen;
+
+// The stand, as on the full page: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
+const FONT = {"?": "eh1246044", A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhf", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", V: "hhhhha4", W: "hhhllra", X: "hha4ahh", Y: "hha4444", Z: "v1248gv"}, COLS = 47, ROWS = 9;
+$("tifo").innerHTML = Array.from({length: COLS * ROWS}, (_, n) => { const c = n % COLS, w = Math.floor(n / COLS); return `<rect x="${c * 10 + .6}" y="${w * 10 + .6}" width="8.8" height="8.8" class="${(c * 5 + w * 3) % 7 < 3 ? "b" : ""}" style="transition-delay:${c * 11 + w * 9}ms" transform="rotate(${(n * 37 % 11 - 5) * .9} ${c * 10 + 5} ${w * 10 + 5})"/>`; }).join("")
+  + Array.from({length: 33}, (_, i) => { const x = i * 15 - 4 + i * 7 % 5, y = 88 + i * 5 % 4; return `<path d="M${x - 5} ${y}a5 5.6 0 0 1 10 0v2q5 2 5 8v10h-20v-10q0-6 5-8z"/>`; }).join("");
+const cards = [...$("tifo").querySelectorAll("rect")];
+function tifo(text, won) {
+  const x0 = Math.round((COLS - text.length * 6 + 1) / 2);
+  cards.forEach((r, n) => { const c = n % COLS - x0, w = Math.floor(n / COLS) - 1, g = c >= 0 && c % 6 < 5 && FONT[text[Math.floor(c / 6)]]; r.classList.toggle("up", !!g && w >= 0 && w < 7 && !!(parseInt(g[w], 32) >> (4 - c % 6) & 1)); });
+  $("tifo").classList.toggle("won", !!won); $("tifo").setAttribute("aria-label", `Fans holding up cards that spell ${text === "?" ? "a question mark" : text}`);
+}
+const initials = name => { const w = name.toLowerCase().replace(/ø/g, "o").replace(/đ/g, "d").replace(/ł/g, "l").normalize("NFKD").replace(/[^a-z\s-]/g, "").toUpperCase().split(/[\s-]+/).filter(Boolean); return w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] || "?")[0]; };
+
+// "Sort of" without saying which way: the engine has one for more yes and one for more no, and this is the two of them together.
+function sortOf(p, k) { const q = E.update(p, "ask", k, "s").map((x, i) => x / E.chance(k, i)), z = q.reduce((s, x) => s + x, 0); return q.map(x => x / z); }
+const learn = (p, m) => m.a === "s" ? sortOf(p, m.k) : E.update(p, m.kind, m.k, m.a);
+function choose(p, asked) {
+  const o = E.think(p, asked), good = o[0][1] === "guess" ? o.slice(0, 1) : o.slice(0, 6).filter(x => x[1] === "ask" && x[0] <= o[0][0] + NEAR);
+  const [, kind, k] = good[Math.floor(Math.random() * good.length)]; return {kind, k, p};
+}
+const now = () => log.length ? learn(log[log.length - 1].p, log[log.length - 1]) : start;
+function next() { move = log.length >= LIMIT ? {kind: "stop", p: now()} : choose(now(), new Set(log.filter(m => m.kind === "ask").map(m => m.k))); draw(); }
+
+function draw(won) {
+  const {kind, k, p} = move, n = log.length, guess = kind === "guess", stop = kind === "stop", name = guess ? E.players[k].name : "", text = won ? `I'm ${name}!` : stop ? "I give up." : guess ? `Am I ${name}?` : E.questions[k].text;
+  $("count").textContent = won ? "" : stop ? "" : `Question ${n + 1}`;
+  $("undo").hidden = !n;
+  $("lead").textContent = won || stop || n ? "" : "Think of a well-known men's footballer. He's on my head, and I can't see him.";
+  $("ask").textContent = text; $("ask").classList.toggle("long", text.length > 52);
+  $("tail").textContent = won ? `It took me ${n + 1} question${n ? "s" : ""}.` : stop ? `He may not be one of the ${E.players.length} players I know here. The full game has ${total.toLocaleString("en")}.` : "";
+  $("answers").hidden = won || stop; $("answers").classList.toggle("guess", guess); document.querySelectorAll(".soft").forEach(b => b.hidden = guess); $("end").hidden = !won && !stop;
+  const top = Array.from(p.keys()).filter(i => !won || i !== k).sort((a, b) => p[b] - p[a]).slice(0, 3);
+  $("left").textContent = stop ? "Who I suspected" : won ? "Who else it could have been" : "Who I think I am";
+  $("likely").innerHTML = top.map(i => `<li><i style="width:${100 * p[i] / p[top[0]]}%"></i><span>${esc(E.players[i].name)}</span><span>${pc(p[i])}</span></li>`).join("");
+  tifo(guess ? initials(name) : "?", won);
+  if (seen && !document.activeElement?.offsetParent) $("card").focus({preventScroll: true});     // the button just pressed has gone
+}
+$("answers").addEventListener("click", e => {
+  const a = e.target.dataset.a; if (!a) return; seen = true;
+  if (move.kind === "guess" && a === "y") { draw(true); return; }
+  log.push({...move, a}); next();
+});
+$("undo").addEventListener("click", () => { seen = true; if ($("answers").hidden && move.kind === "guess") { draw(); return; } move = log.pop(); draw(); });
+$("again").addEventListener("click", () => { log = []; next(); });
+
+fetch("mini.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  total = d.all; E = engine(d.players.map(([name, score]) => ({name, score})), d.questions);
+  start = E.temper(E.prior(-1, []), FLAT); next();
+}).catch(() => { $("ask").textContent = "The players didn't load."; $("tail").innerHTML = 'Reload the page, or play <a href="./" target="_top" style="color:inherit">the full game</a>.'; });
+}
+</script>
+</body>
+</html>

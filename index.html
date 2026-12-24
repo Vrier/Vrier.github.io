@@ -325,10 +325,10 @@
   .misc-part + .misc-part{margin-top:clamp(40px,5vw,60px);padding-top:clamp(32px,4vw,44px);border-top:1px solid var(--rule);}
   .misc-part h3{font-family:var(--sans);font-weight:600;font-size:1.3rem;line-height:1.25;letter-spacing:-0.015em;margin:0 0 22px;}
   .misc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);}
-  .misc-img, .misc-img img, .misc-game img{display:block;}
-  .misc-img img, .misc-game img{width:100%;height:auto;border:1px solid var(--rule);transition:border-color .16s;}
+  .misc-img, .misc-img img{display:block;}
+  .misc-img img{width:100%;height:auto;border:1px solid var(--rule);transition:border-color .16s;}
   .misc-img{margin-bottom:14px;}
-  .misc-img:hover img, .misc-game:hover img{border-color:var(--accent);}
+  .misc-img:hover img{border-color:var(--accent);}
   .misc-card .misc-name{font-family:var(--sans);font-weight:600;font-size:1rem;letter-spacing:-0.01em;margin:0 0 12px;}
   .misc-ext{font-family:var(--mono);font-size:0.78rem;color:var(--accent-deep);white-space:nowrap;}
   .misc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
@@ -336,8 +336,11 @@
   .misc-btns a:hover{background:var(--accent-soft);border-color:var(--accent);}
   .misc-refs{display:inline-block;font-family:var(--mono);font-size:0.78rem;color:var(--accent-deep);padding:5px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);}
   .misc-refs:hover{text-decoration-color:var(--accent);}
-  .misc-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:18px;text-decoration:none;color:var(--ink);}
-  .misc-gdesc{display:block;font-size:1rem;line-height:1.6;color:var(--ink-soft);max-width:52ch;margin-bottom:12px;}
+  .misc-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,510px);gap:clamp(24px,4vw,56px);align-items:start;}
+  .misc-gframe{display:block;width:100%;height:610px;border:1px solid var(--rule);background:#a9d8f0;}
+  .misc-gdesc{font-size:1rem;line-height:1.6;color:var(--ink-soft);max-width:52ch;margin:0 0 12px;}
+  .misc-game .misc-ext{display:inline-block;padding:5px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);}
+  .misc-game .misc-ext:hover{text-decoration-color:var(--accent);}
   @media (max-width:680px){
     .misc-grid{grid-template-columns:1fr;gap:26px;}
     .misc-card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto 1fr;column-gap:18px;justify-items:start;}
@@ -345,6 +348,7 @@
     .misc-btns{gap:6px;}
     .misc-btns a{padding:6px 7px;}
     .misc-game{grid-template-columns:1fr;}
+    .misc-gframe{height:560px;}
   }
 
   /* ---- research stat anchor ---- */
@@ -738,11 +742,14 @@
       </div>
       <div class="misc-part">
         <h3>Who&#39;s on my head?</h3>
-        <a class="misc-game" href="whos-on-my-head/">
-          <img src="images/whos-on-my-head.jpg" width="600" height="395" alt="" loading="lazy" decoding="async">
-          <span class="misc-gtext"><span class="misc-gdesc">A program that plays the footballer guessing game from the Tifo Football Podcast. Play against it, let it advise you in a real game, or watch it work out who is on its head. Unofficial.</span>
-          <span class="misc-ext">Play →</span></span>
-        </a>
+        <div class="misc-game">
+          <div class="misc-gtext">
+            <p class="misc-gdesc">The footballer guessing game from the Tifo Football Podcast. Think of a well-known player and answer the program's questions. It gives every player a probability, updates them after each answer, and picks the question it expects to learn most from.</p>
+            <p class="misc-gdesc">In the full game you can play against it, let it advise you in a real game, or watch it work out who is on its head. Unofficial.</p>
+            <a class="misc-ext" href="whos-on-my-head/">Play the full game →</a>
+          </div>
+          <iframe class="misc-gframe" src="whos-on-my-head/mini.html" title="Who's on my head?, a short game" loading="lazy"></iframe>
+        </div>
       </div>
     </div>
   </section>

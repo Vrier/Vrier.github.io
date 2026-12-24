@@ -39,3 +39,20 @@ jobs:
               -o StrictHostKeyChecking=accept-new \
               compose@167.233.233.109 \
               'git -C /srv/www fetch -q origin main && git -C /srv/www reset --hard origin/main'
+
+      # The short game on the homepage plays with whos-on-my-head/mini.json, a
+      # small list cut from the full game's data by mini.py. When the data has
+      # changed and the committed list has not, send up a fresh one. If this
+      # fails the site is already deployed, with the list as committed.
+      - name: Check out, for the short game's list
+        continue-on-error: true
+        uses: actions/checkout@v4
+      - name: Bring the short game's list up to date
+        continue-on-error: true
+        run: |
+          python3 -I whos-on-my-head/mini.py "$RUNNER_TEMP/mini.json"
+          if cmp -s "$RUNNER_TEMP/mini.json" whos-on-my-head/mini.json; then echo "Already up to date"; exit 0; fi
+          ssh -i ~/.ssh/deploy_key \
+              -o StrictHostKeyChecking=accept-new \
+              compose@167.233.233.109 \
+              'cd /srv/www/whos-on-my-head && cat > .mini.new && mv .mini.new mini.json' < "$RUNNER_TEMP/mini.json"
