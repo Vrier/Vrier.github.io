@@ -382,12 +382,14 @@ function picker(id) {                                                  // a name
   box.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== box) { hits = []; cur = -1; show(); } }, 300));      // not at once: the button being tapped would move away
   list.addEventListener("pointerdown", e => e.preventDefault());
   list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) take([...list.children].indexOf(li)); });
-  return () => !box.value.trim() ? -1 : chosen >= 0 && E.players[chosen].name === box.value ? chosen : E.find(box.value) >= 0 ? E.find(box.value) : null;
+  const get = () => !box.value.trim() ? -1 : chosen >= 0 && E.players[chosen].name === box.value ? chosen : E.find(box.value) >= 0 ? E.find(box.value) : null;
+  get.set = i => { chosen = i; box.value = E.players[i].name; };          // two footballers can share a name: keep which one was meant
+  return get;
 }
 const card = picker("card"), mine = picker("mine"), real = picker("real");
 $("was").addEventListener("click", () => { const h = $("truth").hidden; $("truth").hidden = !h; $("others").hidden = true; $("was").setAttribute("aria-expanded", String(h)); $("unknown").textContent = ""; if (h) { $("real").value = ""; $("real").focus(); } });
 $("truth").addEventListener("submit", e => { e.preventDefault(); const i = real(); if (i === null || i < 0) $("unknown").textContent = $("real").value.trim() ? `${$("real").value.trim()} isn't in its database, so it could never have got him.` : "Type the footballer's name."; else if (i === S.card) $("unknown").textContent = "That's the card on your opponent's head."; else { S.truth = i; $("real").blur(); show(); } });
-$("pair").addEventListener("click", () => { if (!E) return; const [m, c] = two(-1, -1, {...blank(), ...setting}); $("mine").value = name(m); $("card").value = name(c); $("wrong").textContent = ""; });
+$("pair").addEventListener("click", () => { if (!E) return; const [m, c] = two(-1, -1, {...blank(), ...setting}); mine.set(m); card.set(c); $("wrong").textContent = ""; });
 $("home").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b || !E) return; if (b.dataset.mode === "play") deal(starter()); else { reset(b.dataset.mode); (b.dataset.mode === "watch" ? $("mine") : $("card")).focus({preventScroll: true}); } });
 $("setup").addEventListener("submit", e => {
   e.preventDefault(); if (!E) return; const c = card(); let m = S.mode === "watch" ? mine() : -1;
