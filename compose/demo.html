@@ -8,9 +8,11 @@
 <style>
 /* ===========================================================================
    COMPOSE: homepage mini-demo
-   The derive view of compose.tstephen.com (v1.4.0, parchment theme), cut down
-   to one derivation at a time. The engine is the app's own (engine.js and
-   lcformat.js beside this file, copied unchanged from Vrier/compose).
+   The derive view of compose.tstephen.com (v1.5.0, parchment theme), cut down
+   to one derivation at a time. The engine, the feedback on a wrong answer and
+   the links between the parts of formulas are the app's own (engine.js,
+   lcformat.js, feedback.js and links.js beside this file, copied unchanged
+   from Vrier/compose).
    ========================================================================= */
 :root {
   --on-accent: oklch(0.99 0.01 80);
@@ -18,13 +20,13 @@
   --bg-grain:  oklch(0.945 0.016 76);
   --panel:     oklch(0.985 0.008 82);
   --panel-2:   oklch(0.972 0.011 80);
-  --ink:       oklch(0.285 0.022 52);
-  --ink-soft:  oklch(0.42 0.02 55);
-  --muted:     oklch(0.545 0.018 58);
-  --faint:     oklch(0.69 0.014 62);
-  --faint-text:oklch(0.535 0.014 62);
-  --line:      oklch(0.875 0.016 72);
-  --line-soft: oklch(0.915 0.012 74);
+  --ink:       oklch(0.24 0.022 52);
+  --ink-soft:  oklch(0.35 0.02 55);
+  --muted:     oklch(0.47 0.018 58);
+  --faint:     oklch(0.6 0.014 62);
+  --faint-text:oklch(0.47 0.014 62);
+  --line:      oklch(0.79 0.018 72);
+  --line-soft: oklch(0.86 0.014 74);
   --accent:    oklch(0.558 0.13 44);
   --accent-ink:oklch(0.46 0.13 42);
   --accent-soft:oklch(0.93 0.05 56);
@@ -34,6 +36,8 @@
   --bad-soft:  oklch(0.94 0.05 30);
   --select:    oklch(0.62 0.11 250);
   --select-soft:oklch(0.93 0.045 250);
+  --link-a:    oklch(0.5 0.17 318);
+  --link-b:    oklch(0.48 0.09 215);
   --shadow:    0 1px 2px oklch(0.4 0.03 60 / 0.08), 0 8px 24px oklch(0.4 0.03 60 / 0.07);
   --shadow-sm: 0 1px 2px oklch(0.4 0.03 60 / 0.1);
 }
@@ -41,11 +45,11 @@
 html, body { height: 100%; margin: 0; }
 body {
   background: var(--bg); color: var(--ink);
-  font-family: 'Spectral', Georgia, serif; font-size: 15px; line-height: 1.5;
+  font-family: 'Spectral', Georgia, serif; font-size: 15px; font-weight: 500; line-height: 1.5;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   overflow: hidden;
 }
-button { font-family: inherit; color: inherit; }
+button, input { font-family: inherit; font-weight: inherit; color: inherit; }
 ::selection { background: var(--accent-soft); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -62,22 +66,38 @@ button { font-family: inherit; color: inherit; }
 /* ---- header: eyebrow, sentence, tools (the app's stage header) --------- */
 .d-head { flex-shrink: 0; padding: 14px 18px 10px; }
 .d-eyebrow {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 10px; min-height: 22px;
   font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
 }
 .d-eyebrow .mark { color: var(--accent); font-size: 14px; letter-spacing: 0; text-transform: none; }
 .d-eyebrow .spacer { flex: 1; }
 .d-eyebrow .count { letter-spacing: 0.04em; text-transform: none; font-size: 12px; }
+.d-eyebrow .d-tools, .d-eyebrow .d-auto { letter-spacing: 0; text-transform: none; }
+.d-auto {
+  flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); border-radius: 999px; padding: 2px 11px;
+}
+.d-auto[hidden] { display: none; }
 .d-title-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
 .d-title { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; margin: 0; flex: 1 1 auto; line-height: 1.25; }
+.d-title-row .d-auto { margin-right: auto; }
+.d-title-row:has(.d-auto:not([hidden])) .d-title { flex: 0 1 auto; }
 .d-tools { display: flex; gap: 6px; }
 .btn-ghost {
   background: var(--panel-2); color: var(--ink-soft); border: 1px solid var(--line);
-  border-radius: 8px; font-size: 12.5px; padding: 4px 10px; cursor: pointer;
-  transition: border-color .15s, color .15s, background .15s; white-space: nowrap;
+  border-radius: 8px; font-size: 13px; font-weight: 600; padding: 4px 10px; cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s; white-space: nowrap; text-decoration: none;
 }
 .btn-ghost:hover { border-color: var(--accent); color: var(--ink); }
 .btn-ghost.on { color: var(--accent-ink); background: var(--accent-soft); border-color: var(--accent); }
+.d-sub { margin-top: 4px; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.d-sub .step {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent-ink); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 7px; white-space: nowrap;
+}
+.d-sub .topic { font-weight: 600; color: var(--ink-soft); }
+.d-sub .detail { font-style: italic; }
+.d-sub .detail::before { content: '·'; font-style: normal; margin: 0 6px; color: var(--faint); }
 .d-target {
   margin-top: 8px; font-size: 14px; color: var(--ink-soft);
   background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 7px;
@@ -85,43 +105,54 @@ button { font-family: inherit; color: inherit; }
 }
 .d-target .lead { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 8px; }
 
-/* ---- canvas + tree (the app's tree styles) ----------------------------- */
+/* ---- stage: the tree, the note on what is pointed at ------------------- */
+.demo-stage { flex: 1; min-height: 0; position: relative; border-top: 1px solid var(--line-soft); }
 .demo-canvas {
-  flex: 1; min-height: 0; position: relative; overflow: auto;
-  display: grid; place-content: safe center; padding: 6px;
-  border-top: 1px solid var(--line-soft);
+  position: absolute; inset: 0; overflow: auto;
+  display: grid; place-content: safe center; padding: 8px;
 }
 .demo-sizer { position: relative; }
 .demo-zoom { position: absolute; top: 0; left: 0; transform-origin: top left; }
 .tree-inner { position: absolute; top: 0; left: 0; }
+.tree-inner.probe { visibility: hidden; pointer-events: none; }
+.tree-inner.probe .tree-node { position: static; transform: none; display: inline-flex; }
 .tree-svg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.tree-svg line { stroke: var(--line); stroke-width: 1.5; }
+.tree-svg line { stroke: var(--line); stroke-width: 1.75; }
 .tree-node {
   position: absolute; transform: translate(-50%, 0); z-index: 1;
-  display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; width: max-content;
 }
+.node-below { display: contents; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .node-box {
-  position: relative; min-width: 46px; padding: 6px 12px; border-radius: 9px;
+  position: relative; min-width: 46px; padding: 7px 13px; border-radius: 9px;
   border: 1.5px solid var(--line); background: var(--panel); box-shadow: var(--shadow-sm);
   display: flex; flex-direction: column; align-items: center; line-height: 1.3;
   transition: border-color .16s, box-shadow .16s, background .16s;
 }
 button.node-box { cursor: pointer; font: inherit; }
 .node-box .node-label { font-size: 13px; color: var(--muted); font-style: italic; }
-.node-box .node-span { font-size: 10px; color: var(--faint-text); font-style: italic; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-box .node-span { font-size: 12px; color: var(--faint-text); font-style: italic; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .node-box.selected .node-label, .node-box.available .node-label,
 .node-box.selected .node-span, .node-box.available .node-span { color: var(--ink-soft); }
-.node-box .node-word { font-size: 16px; font-weight: 500; }
+.node-box .node-word { font-size: 16px; font-weight: 600; white-space: nowrap; }
 .node-leaf .node-box { background: var(--panel-2); }
 button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); }
-.node-box.available { border-color: var(--accent); border-style: dashed; }
-.node-box.available::after {
-  content: ''; position: absolute; inset: -4px; border-radius: 12px;
-  border: 1px solid var(--accent); opacity: 0.25; pointer-events: none;
-  animation: pulse 1.8s ease-in-out infinite;
+/* a node ready to compose: the app's steady emphasis, with a ring that ripples
+   three times when the node becomes ready */
+.node-box.available {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent-soft) 75%, var(--panel));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 24%, transparent), var(--shadow-sm);
 }
-@keyframes pulse { 0%,100% { opacity: 0.12; } 50% { opacity: 0.4; } }
-.node-box.selected { border-color: var(--select); border-style: solid; background: var(--select-soft); box-shadow: 0 0 0 3px var(--select-soft); }
+.node-box.available:hover { box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 34%, transparent), var(--shadow); }
+.node-box.available:not(.selected)::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 11px;
+  border: 2px solid var(--accent); opacity: 0; pointer-events: none;
+  animation: readyBeacon 1.6s ease-out 3;
+}
+@keyframes readyBeacon { 0% { opacity: .8; transform: scale(1); } 55% { opacity: .4; } 100% { opacity: 0; transform: scale(1.3); } }
+.node-box.selected { border-color: var(--select); background: var(--select-soft); box-shadow: 0 0 0 3px var(--select-soft); }
 .node-box.done { border-color: var(--good); }
 .node-rule-tag {
   position: absolute; top: -10px; right: -8px; font-size: 9.5px; font-weight: 700; font-style: normal;
@@ -129,13 +160,28 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   padding: 2px 6px; border-radius: 6px; box-shadow: var(--shadow-sm);
 }
 .node-meaning {
-  font-size: 14px; padding: 2px 9px; border-radius: 7px;
+  font-size: 14.5px; padding: 3px 9px; border-radius: 7px;
   background: color-mix(in oklab, var(--good-soft) 60%, var(--bg));
-  color: var(--ink); max-width: 240px; line-height: 1.35;
+  color: var(--ink); max-width: 250px; line-height: 1.35;
 }
-.node-meaning.pending { background: var(--panel-2); color: var(--muted); font-style: italic; font-size: 12.5px; white-space: nowrap; }
-.node-type-badge { font-size: 11px; color: var(--accent-ink); margin-top: -2px; padding: 0 4px; border-radius: 4px; background: var(--bg); white-space: nowrap; }
+.node-meaning.pending { background: var(--panel-2); color: var(--muted); font-style: italic; font-size: 13px; max-width: 100px; line-height: 1.25; }
+.node-meaning.pending.is-ready { background: var(--accent-soft); color: var(--accent-ink); font-style: normal; font-weight: 600; letter-spacing: .02em; }
+.node-type-badge { font-size: 11.5px; color: var(--accent-ink); margin-top: -2px; padding: 0 4px; border-radius: 4px; background: var(--bg); white-space: nowrap; }
 .compose-line .node-type-badge { background: none; }
+
+/* what goes with what: lit while a node or a variable is pointed at */
+.lk { transition: background-color .12s; }
+.lk[data-lk] { --lk: var(--link-a); background-color: color-mix(in oklab, var(--lk) 18%, var(--panel)); border-bottom: 1.5px solid var(--lk); }
+.lk[data-lk="b"] { --lk: var(--link-b); border-bottom-style: dashed; }
+.node-box[data-lk] { --lk: var(--link-a); outline: 2px solid var(--lk); outline-offset: 2px; }
+.node-box[data-lk="b"] { --lk: var(--link-b); outline-style: dashed; }
+.link-note {
+  position: absolute; left: 12px; bottom: 10px; max-width: calc(100% - 24px); z-index: 5; pointer-events: none;
+  padding: 5px 11px; border-radius: 8px; font-size: 13.5px; line-height: 1.4; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--line-soft); border-left: 3px solid var(--link-a); box-shadow: var(--shadow-sm);
+}
+.link-note[hidden], .whole-btn[hidden] { display: none; }
+.whole-btn { position: absolute; top: 8px; right: 10px; z-index: 5; box-shadow: var(--shadow-sm); }
 
 /* ---- dock --------------------------------------------------------------- */
 .demo-dock {
@@ -143,12 +189,16 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   padding: 10px 18px 12px; display: flex; flex-direction: column; gap: 8px;
   box-shadow: 0 -8px 24px oklch(0.5 0.02 60 / 0.04);
 }
+.dock-top { display: flex; align-items: flex-start; gap: 10px; }
+.dock-top .dock-label { flex: 1; padding-top: 3px; }
+.dock-top .btn-ghost { font-size: 12.5px; padding: 2px 9px; }
 .dock-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .dock-hint { color: var(--muted); font-size: 13.5px; font-style: italic; line-height: 1.4; }
 .dock-hint.bad { color: color-mix(in oklab, var(--bad) 78%, var(--ink)); font-style: normal; }
+.dock-say { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); border-left: 3px solid var(--link-a); padding-left: 9px; }
 .dock-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-/* rule choice: compact chips; the description sits in the hint line */
+/* rule choice: compact chips; the rule's statement sits in the hint line */
 .rule-chip {
   display: inline-flex; align-items: center; gap: 7px;
   border: 1.5px solid var(--line); background: var(--panel-2); border-radius: 9px;
@@ -176,31 +226,35 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg);
   padding: 0 12px; transition: border-color .15s, box-shadow .15s;
 }
-.entry:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.entry:focus-within, .entry.typing { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .entry.err { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
 .entry input {
   flex: 1; border: 0; outline: 0; background: transparent; padding: 8px 0; min-width: 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14.5px; color: var(--ink);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 15px; font-weight: 400; color: var(--ink);
 }
-.entry .live { font-size: 15px; color: var(--ink-soft); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.75; }
+.entry .live { font-size: 15px; color: var(--ink-soft); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
 .btn-primary {
-  border: 0; cursor: pointer; font-size: 13.5px; font-weight: 600; padding: 0 16px; border-radius: 9px;
-  background: var(--accent); color: var(--on-accent); white-space: nowrap;
+  border: 0; cursor: pointer; font-size: 14px; font-weight: 600; padding: 6px 16px; border-radius: 9px;
+  background: var(--accent); color: var(--on-accent); white-space: nowrap; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
 }
 .btn-primary:hover { filter: brightness(1.06); box-shadow: var(--shadow); }
-.palette { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pressing { outline: 3px solid color-mix(in oklab, var(--accent) 45%, transparent); outline-offset: 2px; transform: scale(0.97); }
+.palette { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 .palette .sep { width: 1px; height: 16px; background: var(--line); margin: 0 2px; }
 .sym-key {
-  min-width: 24px; height: 25px; padding: 0 5px; cursor: pointer;
+  min-width: 25px; height: 27px; padding: 0 5px; cursor: pointer;
   border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13.5px; color: var(--ink-soft);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 400; color: var(--ink-soft);
 }
 .sym-key:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
 .grow { flex: 1; }
+.alias-hint { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.alias-hint code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: var(--ink-soft); }
 
 .feedback { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; padding: 8px 12px; border-radius: 9px; line-height: 1.45; }
-.feedback.good { background: var(--good-soft); color: color-mix(in oklab, var(--good) 75%, var(--ink)); }
-.feedback.bad { background: var(--bad-soft); color: color-mix(in oklab, var(--bad) 78%, var(--ink)); }
+.feedback.good { background: var(--good-soft); color: color-mix(in oklab, var(--good) 62%, var(--ink)); }
+.feedback.bad { background: var(--bad-soft); color: color-mix(in oklab, var(--bad) 70%, var(--ink)); }
 .feedback .fi { font-size: 14px; line-height: 1.4; flex: 0 0 auto; }
 .feedback .note { display: block; color: var(--ink-soft); margin-top: 2px; }
 
@@ -210,11 +264,12 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   padding: 8px 18px; border-top: 1px solid var(--line);
   background: color-mix(in oklab, var(--panel) 90%, transparent);
 }
-.nav-pills { display: flex; align-items: center; gap: 6px; }
+.nav-pills { display: flex; align-items: center; gap: 7px; position: relative; }
+.nav-pills::before { content: ''; position: absolute; left: 13px; right: 13px; top: 50%; height: 1.5px; margin-top: -0.75px; background: var(--line); }
 .nav-pill {
-  width: 24px; height: 24px; border-radius: 50%; padding: 0;
+  position: relative; width: 26px; height: 26px; border-radius: 50%; padding: 0;
   border: 1.5px solid var(--line); background: var(--panel); color: var(--muted);
-  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; font-weight: 600;
   display: grid; place-items: center; cursor: pointer; transition: all .15s;
 }
 .nav-pill:hover { border-color: var(--accent); color: var(--accent-ink); }
@@ -222,7 +277,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .nav-pill.solved { border-color: var(--good); color: var(--good); }
 .nav-pill.solved.active { background: var(--good); border-color: var(--good); color: var(--on-accent); }
 .cta-link {
-  font-size: 12.5px; color: var(--ink-soft); text-decoration: none;
+  font-size: 13px; font-weight: 600; color: var(--ink-soft); text-decoration: none;
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap;
   transition: color .15s, border-color .15s, background .15s;
@@ -237,6 +292,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .lx-neg { padding: 0 0.04em 0 0; }
 .lx-paren, .lx-comma { color: var(--faint); }
 .lx-colon { color: var(--accent-ink); padding: 0 0.34em; font-weight: 600; }
+.lx-presup { color: var(--ink-soft); }
 .lx-sub { font-size: 0.65em; vertical-align: sub; font-style: normal; line-height: 0; }
 .ty-atom { font-style: italic; }
 .ty-var { font-style: italic; color: var(--accent-ink); }
@@ -247,61 +303,89 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .demo-canvas::-webkit-scrollbar { height: 8px; width: 8px; }
 .demo-canvas::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 
+/* ---- a phone: a text box that does not make the page zoom, keys a finger
+   can hit, and less in the header ----------------------------------------- */
 @media (max-width: 480px) {
-  .d-head { padding: 12px 14px 8px; }
-  .d-title { font-size: 18px; flex-basis: 100%; }
+  .d-head { padding: 8px 14px 8px; }
+  .d-title { font-size: 18px; }
+  .btn-primary { font-size: 13.5px; padding: 6px 12px; }
+  .entry-row .btn-primary { padding: 6px 14px; }
+  .d-eyebrow .count, .d-eyebrow .dm { display: none; }
+  .d-eyebrow .btn-ghost { font-size: 12.5px; padding: 2px 8px; }
+  .entry .live { display: none !important; }
   .demo-dock, .demo-nav { padding-left: 14px; padding-right: 14px; }
-  .palette { display: none; }
+  .demo-dock { padding-top: 9px; padding-bottom: 10px; gap: 7px; }
+  .entry input { font-size: 16px; }
+  .palette .br, .palette .sep { display: none; }
+  .nav-pills { gap: 4px; }
+  .nav-pill { width: 24px; height: 24px; font-size: 11px; }
+  .demo-nav { gap: 6px; }
+  .cta-link { padding: 4px 10px; }
+  .cta-link .wd { display: none; }
+  .sym-key { min-width: 31px; height: 32px; font-size: 15px; }
+  .alias-hint:not(.keep) { display: none; }
+  .link-note { left: 8px; bottom: 8px; max-width: calc(100% - 16px); font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .node-box.available::after { opacity: 0.3; }
+  .node-box.available::after { opacity: 0.3 !important; }
 }
 </style>
 <script src="engine.js"></script>
 <script src="lcformat.js"></script>
+<script src="feedback.js"></script>
+<script src="links.js"></script>
 </head>
 <body>
 <main class="demo">
   <header class="d-head">
     <div class="d-eyebrow">
-      <span class="mark" aria-hidden="true">λ</span><span>COMPOSE · Demo</span>
+      <span class="mark" aria-hidden="true">λ</span><span>COMPOSE<span class="dm"> · Demo</span></span>
       <span class="spacer"></span><span class="count" id="d-count"></span>
     </div>
     <div class="d-title-row">
       <h1 class="d-title" id="d-title">“Frodo runs”</h1>
+      <span class="d-auto" id="d-auto" hidden>Playing. Click to take over.</span>
       <div class="d-tools">
         <button type="button" class="btn-ghost" id="d-tc" aria-pressed="false">Truth conditions</button>
         <button type="button" class="btn-ghost" id="d-reset">↺ Reset</button>
       </div>
     </div>
+    <div class="d-sub" id="d-sub"></div>
     <div class="d-target" id="d-target" hidden></div>
   </header>
-  <div class="demo-canvas" id="demo-canvas">
-    <div class="demo-sizer" id="demo-sizer"><div class="demo-zoom" id="demo-zoom"></div></div>
+  <div class="demo-stage">
+    <div class="demo-canvas" id="demo-canvas">
+      <div class="demo-sizer" id="demo-sizer"><div class="demo-zoom" id="demo-zoom"></div></div>
+    </div>
+    <button type="button" class="btn-ghost whole-btn" id="d-whole" aria-pressed="false" hidden>Whole tree</button>
+    <div class="link-note" id="link-note" role="status" hidden></div>
   </div>
   <div class="demo-dock" id="demo-dock" aria-live="polite"></div>
   <nav class="demo-nav" aria-label="Demo sentences">
     <div class="nav-pills" id="demo-pills"></div>
     <span class="grow"></span>
-    <a class="cta-link" href="https://compose.tstephen.com" target="_blank" rel="noopener">Open COMPOSE <span aria-hidden="true">↗</span></a>
+    <a class="cta-link" href="https://compose.tstephen.com" target="_blank" rel="noopener" aria-label="Open COMPOSE"><span class="wd">Open </span>COMPOSE <span aria-hidden="true">↗</span></a>
   </nav>
 </main>
 
 <script>
 /* ===========================================================================
    Demo driver: bottom-up composition by Function Application, Predicate
-   Modification and Non-branching Node, with β-reduction entry, as in the
-   app's derive view. Vanilla JS on window.LC / window.LCFormat.
+   Modification and Predicate Abstraction, with β-reduction entry, as in the
+   app's derive view. The sentences and their entries are the library's. Vanilla
+   JS on window.LC, window.LCFormat, window.ComposeFeedback and
+   window.ComposeLinks.
    ========================================================================= */
 (function () {
   'use strict';
-  var E = window.LC, F = window.LCFormat;
+  var E = window.LC, F = window.LCFormat, Fbk = window.ComposeFeedback, L = window.ComposeLinks;
+  var APP = 'https://compose.tstephen.com';
 
   /* ---- content ------------------------------------------------------------ */
   var DOMAIN = {
     multiLetterNames: true,
-    constants: { e: 'f s g n a b l m o w bi st pi tm el sr mr' },
+    constants: { e: 'f s g n a b l m o w bi st pi tm el sr mr x1 x2' },
     variables: { e: 'x y z', et: 'X Y Z P Q R F G H', t: 'p q' }
   };
   var LEXICON = [
@@ -310,38 +394,83 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     { words: ['Pippin'], denotation: 'pi' },
     { words: ['runs', 'run'], denotation: 'Lx.run(x)' },
     { words: ['trusts', 'trust'], denotation: 'Ly.Lx.trust(x,y)' },
+    { words: ['fears', 'fear'], denotation: 'Ly.Lx.fear(x,y)' },
     { words: ['drinks', 'drink'], denotation: 'Lx.drink(x)' },
+    { words: ['sings', 'sing'], denotation: 'Lx.sing(x)' },
+    { words: ['travels', 'travel'], denotation: 'Lx.travel(x)' },
     { words: ['every', 'Every'], denotation: 'LX.LY.Ax[X(x) -> Y(x)]' },
+    { words: ['some', 'Some'], denotation: 'LX.LY.Ex[X(x) & Y(x)]' },
+    { words: ['who'], denotation: 'LX.X' },
     { words: ['hobbit'], denotation: 'Lx.hobbit(x)' },
+    { words: ['creature'], denotation: 'Lx.creature(x)' },
     { words: ['mischievous'], denotation: 'Lx.mischievous(x)' },
+    { words: ['evil'], denotation: 'Lx.evil(x)' },
     { words: ['is', 'are'], denotation: 'LX.X' },
     { words: ['a', 'an'], denotation: 'LX.X' }
   ];
   var EXERCISES = [
-    { sentence: 'Frodo runs',
+    { sentence: 'Frodo runs', topic: 'Function Application',
       tree: '[.S [.DP Frodo ] [.VP runs ] ]',
       rules: ['fa', 'nn'],
       note: 'A subject of type e combines with an intransitive verb of type ⟨e,t⟩ by Function Application, giving a proposition of type t.' },
-    { sentence: 'Frodo trusts Sam',
+    { sentence: 'Frodo trusts Sam', topic: 'Transitive verb',
       tree: '[.S [.DP Frodo ] [.VP [.V trusts ] [.DP Sam ] ] ]',
       rules: ['fa', 'nn'],
       note: 'A transitive verb of type ⟨e,⟨e,t⟩⟩ takes its object first, then its subject: two applications.' },
-    { sentence: 'Every hobbit drinks',
+    { sentence: 'Every hobbit drinks', topic: 'Quantifier',
       tree: '[.S [.DP [.D every ] [.NP hobbit ] ] [.VP drinks ] ]',
       rules: ['fa', 'nn'],
       note: '“Every” is a determiner of type ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩. It takes its restrictor noun, then the predicate.' },
-    { sentence: 'Pippin is a mischievous hobbit',
+    { sentence: 'Pippin is a mischievous hobbit', topic: 'Predicate Modification',
       tree: '[.S [.DP Pippin ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP mischievous ] [.NP hobbit ] ] ] ] ]',
       rules: ['fa', 'pm', 'nn'],
-      note: 'The adjective and the noun, both of type ⟨e,t⟩, combine by Predicate Modification: λx.[F(x) ∧ G(x)].' }
+      note: 'The adjective and the noun, both of type ⟨e,t⟩, combine by Predicate Modification: λx.[F(x) ∧ G(x)].' },
+    { sentence: 'Every hobbit who drinks sings', topic: 'Relative clause',
+      tree: '[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP drinks ] ] ] ] ] ] [.VP sings ] ]',
+      rules: ['fa', 'pm', 'nn', 'pa'],
+      note: 'Predicate Abstraction over the trace t₁ makes the relative clause a predicate, λx₁.drink(x₁). It joins the noun by Predicate Modification and restricts “every”.' },
+    /* "Every hobbit who travels fears some evil creature" with its object raised
+       to the sentence, as the app raises it (LCFormat.applyQR, index 2) */
+    { sentence: 'Every hobbit who travels fears some evil creature', topic: 'Inverse scope',
+      sub: 'The object has been raised.',
+      tree: '[.S [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] [.LP 2 [.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP travels ] ] ] ] ] ] [.VP [.V fears ] t_2 ] ] ] ]',
+      rules: ['fa', 'pm', 'nn', 'pa'],
+      note: 'The raised object left the trace t₂. Predicate Abstraction over index 2 makes the clause a predicate, and “some evil creature” takes it as its argument, so “some” has scope over “every”. In COMPOSE you raise the object yourself.' },
+    /* Coppock & Champollion's future (the library's ch12.3-future, group B), with
+       that worksheet's own domain and entries: times are of type i */
+    { sentence: 'Frodo will forge the sword', topic: 'Tense and aspect',
+      sub: 'will is PRES with WOLL.',
+      tree: '[.TP [.T′ PRES T₁ ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]',
+      rules: ['fa', 'pm', 'nn', 'pa'],
+      domain: { multiLetterNames: true, constants: { e: 'f s g n a b l m o w', i: 'now dawn dusk noon' },
+                variables: { e: 'x y z', i: "t t' t'' t1 t2 t3", it: 'P Q R', et: 'X Y Z', t: 'p q' } },
+      lexicon: [
+        { words: ['Frodo'], denotation: 'f' },
+        { words: ['forges', 'forge'], denotation: 'Ly.Lx.Lt.forge(t,x,y)' },
+        { words: ['sword'], denotation: 'Lx.sword(x)' },
+        { words: ['the'], denotation: 'LX.Ix.X(x)' },
+        { words: ['PFV'], denotation: "LP.Lt.Et'[t'⊆t & P(t')]" },
+        { words: ['T₁'], denotation: 't1' },
+        { words: ['PRES'], denotation: 'λt : t = now . t' },
+        { words: ['WOLL'], denotation: "λP.λt.∃t'[t < t' ∧ P(t')]" }
+      ],
+      keys: [[['λ', 'L'], ['∃', 'E'], ['ι', 'I']], [['∧', '&'], ['∂', '\\dd'], ['⊆', '\\sub'], ['<', '']]],
+      alias: 'From the keyboard: <code>I</code> for ι, <code>\\dd</code> for ∂ and <code>\\sub</code> for ⊆. A time such as <code>t\'</code> takes an apostrophe.',
+      fresh: ["t''", "t'''"],
+      note: 'Verbs here hold of a time as well, type i. PFV puts the forging inside a time t′, WOLL puts t′ after the reference time t₁, and PRES presupposes that t₁ is now.' }
   ];
-  var SET = F.parseJSON({ compose: 1, domain: DOMAIN, lexicon: LEXICON });
+  var BASE = F.parseJSON({ compose: 1, domain: DOMAIN, lexicon: LEXICON }), SET = BASE;
+  EXERCISES.forEach(function (ex) { if (ex.lexicon) ex.set = F.parseJSON({ compose: 1, domain: ex.domain, lexicon: ex.lexicon }); });
 
   /* ---- state -------------------------------------------------------------- */
-  var idx = 0, root = null, solution = null;
-  var meanings = {}, solved = {}, solvedFlag = {};
+  var idx = 0, root = null, solution = null, M = null;
+  var meanings = {}, solved = {}, solvedFlag = {}, played = {};
   var sel = null, chosen = null, val = '', fb = null, rejected = {}, hint = null;
-  var showTC = false;
+  var showTC = false, whole = false, tipped = false;
+  var hover = null, pin = null;                 // what is pointed at: { node, step } or { tok }
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+  var auto = { on: false, done: false, timers: [] }, touched = false;
 
   /* ---- helpers ------------------------------------------------------------ */
   function isLeaf(n) { return !n.children || n.children.length === 0; }
@@ -350,16 +479,38 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     if (isLeaf(n)) return solution[n.id] || null;
     return null;
   }
+  /* An index is a leaf with a number and no meaning of its own; the node over
+     it and one other daughter is resolved by Predicate Abstraction (as in the app). */
+  function indexOf(c) { return F.treeIndexOf(SET, c); }
+  function isPA(node) {
+    var kids = node.children || [];
+    var ix = kids.filter(function (c) { return indexOf(c) !== null; })[0];
+    var real = kids.filter(function (c) { return indexOf(c) === null; });
+    return ix && real.length === 1 ? { idx: indexOf(ix), child: real[0] } : null;
+  }
+  function realChildren(node) { return (node.children || []).filter(function (c) { return indexOf(c) === null; }); }
+  function sub(v) { return String(v).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'.charAt(d); }); }
   function isAvailable(n) {
-    return !isLeaf(n) && !getMeaning(n) && n.children.every(function (c) { return getMeaning(c); });
+    return !isLeaf(n) && !getMeaning(n) && realChildren(n).every(function (c) { return getMeaning(c); });
+  }
+  function firstAvailable() {
+    var e = layout.nodes.filter(function (x) { return isAvailable(x.node); });
+    return e.length ? e[e.length - 1].node : null;   // the lowest one: nodes are listed from the root down
   }
   function allDone() {
     var rm = getMeaning(root);
     return !!(rm && E.typeToStr(rm.type) === 't');
   }
   function rulesFor(node) {
-    var allowed = EXERCISES[idx].rules;
-    return F.candidateRules(node.children.map(getMeaning)).filter(function (r) { return allowed.indexOf(r.key) >= 0; });
+    var allowed = EXERCISES[idx].rules, pa = isPA(node);
+    if (!pa) return F.candidateRules(realChildren(node).map(getMeaning)).filter(function (r) { return allowed.indexOf(r.key) >= 0; });
+    // an index and a clause: only Predicate Abstraction resolves the node
+    var child = getMeaning(pa.child), types = F.indexTypes(SET, root);
+    if (!child || allowed.indexOf('pa') < 0) return [];
+    var v = F.indexVar(SET, pa.idx, types[pa.idx]), raw = E.Lam(v, child.term), type = { from: types[pa.idx] || 'e', to: child.type };
+    return [{ key: 'pa', abbr: 'PA', name: F.RULE_SAYS.pa.name, ok: true, isPA: true, idx: pa.idx, v: v,
+      result: { term: E.normalize(raw), type: type, raw: raw, inner: child.term },
+      desc: F.ruleLine('pa') + ' Here the variable is ' + sub(v) + ', and the node has type ' + E.typeToStr(type) + '.' }];
   }
   /* non-branching nodes take their child's meaning as soon as it has one,
      as with the app's "Auto-resolve non-branching" option */
@@ -369,17 +520,19 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       again = false;
       layout.nodes.forEach(function (e) {
         var n = e.node;
-        if (isLeaf(n) || meanings[n.id] || n.children.length !== 1) return;
-        var cm = getMeaning(n.children[0]);
+        if (isLeaf(n) || meanings[n.id] || isPA(n) || realChildren(n).length !== 1) return;
+        var cm = getMeaning(realChildren(n)[0]);
         if (cm) { meanings[n.id] = { term: cm.term, type: cm.type, rule: 'NN', auto: true }; again = true; }
       });
     }
-    if (allDone()) solvedFlag[idx] = true;
+    if (allDone()) { if (auto.on) played[idx] = true; else if (!played[idx]) solvedFlag[idx] = true; }
   }
+  function leafText(n) { var t = F.traceOf(SET, n.word); return t ? 't' + sub(t.idx) : F.plainLeaf(n.word); }
   function spanOf(n) {
-    if (isLeaf(n)) return n.word;
-    return n.children.map(spanOf).join(' ');
+    if (isLeaf(n)) return indexOf(n) !== null ? '' : leafText(n);
+    return n.children.map(spanOf).filter(Boolean).join(' ');
   }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function typeHTML(t) { return E.typeToHTML(typeof t === 'string' ? E.parseType(t) : t); }
   function nota(ast) { return '<span class="lx">' + E.toHTML(ast) + '</span>'; }
   function el(tag, cls, html) {
@@ -390,59 +543,118 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   }
   function label(n) { return '⟨' + (n.label || '•') + '⟩'; }
 
-  /* ---- tree layout (the app's algorithm, tighter gaps for a small box) ---- */
+  /* ---- what a node shows -------------------------------------------------- */
+  // `state` is said after what the box shows, for a screen reader: the box is
+  // named by its own text, so that what is seen and what is heard agree
+  function boxHTML(node, m, state) {
+    if (isLeaf(node)) return '<span class="node-word">' + esc(leafText(node)) + '</span>';
+    return '<span class="node-label">' + esc(node.label || '•') + '</span> ' +
+      (m ? '' : '<span class="node-span">' + esc(spanOf(node)) + '</span> ') +
+      (m && m.rule ? '<span class="node-rule-tag">' + esc(m.rule) + '</span> ' : '') +
+      (state ? '<span class="sr">' + esc(state) + '</span>' : '');
+  }
+  /* a formula in the tree says which node it stands at, and each of its tokens
+     what binds it and which word it came from (the app's linked printer) */
+  function belowHTML(node, m, avail, fresh) {
+    if (!m && isLeaf(node)) return '';                  // an index has no meaning of its own
+    if (!m) return '<span class="node-meaning pending' + (avail ? ' is-ready' : '') + '">' + (avail ? 'ready' : 'awaiting children') + '</span>';
+    var t = null;
+    try { t = M ? L.termAt(M, node.id, 'm') : null; } catch (e) { t = null; }
+    return '<span class="node-meaning' + (fresh ? ' fade-in' : '') + '" data-fn="' + node.id + '" data-part="m"><span class="lx">' +
+      (t ? E.toLinkedHTML(t) : E.toHTML(m.term)) + '</span></span><span class="node-type-badge">' + typeHTML(m.type) + '</span>';
+  }
+
+  /* ---- tree layout: each node as wide and as tall as what it will hold ----- */
   var layout;
-  function layoutTree(rt) {
-    var LEAF_GAP = 136, LEVEL_GAP = 104, PADY = 16;
-    var leafCursor = 0, maxDepth = 0, pos = {};
-    (function assign(node, depth) {
-      maxDepth = Math.max(maxDepth, depth);
-      if (isLeaf(node)) { pos[node.id] = { gx: leafCursor++, depth: depth }; return pos[node.id].gx; }
-      var xs = node.children.map(function (c) { return assign(c, depth + 1); });
-      pos[node.id] = { gx: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, depth: depth };
-      return pos[node.id].gx;
-    })(rt, 0);
-    var nodes = [], edges = [];
-    (function collect(node) {
-      var p = pos[node.id], px = p.gx * LEAF_GAP, py = PADY + p.depth * LEVEL_GAP;
-      nodes.push({ node: node, px: px, py: py });
-      (node.children || []).forEach(function (c) {
-        var cp = pos[c.id];
-        edges.push({ x1: px, y1: py + 20, x2: cp.gx * LEAF_GAP, y2: PADY + cp.depth * LEVEL_GAP - 2 });
+  function sizes(rt) {
+    var probe = el('div', 'tree-inner probe'), out = {};
+    $zoom.appendChild(probe);
+    (function walk(node) {
+      var leaf = isLeaf(node), sol = solution[node.id], w = 0, h = 0;
+      var states = leaf ? [[sol, false]] : [[null, false], [null, true], [sol, false]];
+      states.forEach(function (s) {
+        var wrap = el('div', 'tree-node' + (leaf ? ' node-leaf' : ''),
+          '<div class="node-box">' + boxHTML(node, s[0]) + '</div>' + belowHTML(node, s[0], s[1], false));
+        probe.appendChild(wrap);
+        w = Math.max(w, wrap.offsetWidth); h = Math.max(h, wrap.offsetHeight);
+        probe.removeChild(wrap);
+      });
+      out[node.id] = { w: w, h: h };
+      (node.children || []).forEach(walk);
+    })(rt);
+    $zoom.removeChild(probe);
+    return out;
+  }
+  function layoutTree(rt, size) {
+    var GAP = 22, RUN = 30, PADY = 14;
+    var rowH = [], rowY = [], W = {}, nodes = [], edges = [], at = {};
+    (function rows(n, d) { rowH[d] = Math.max(rowH[d] || 0, size[n.id].h); (n.children || []).forEach(function (c) { rows(c, d + 1); }); })(rt, 0);
+    var y = PADY;
+    rowH.forEach(function (h, d) { rowY[d] = y; y += h + RUN; });
+    (function width(n) {
+      var kids = n.children || [];
+      var sum = kids.reduce(function (a, c) { return a + width(c); }, 0) + GAP * Math.max(0, kids.length - 1);
+      return (W[n.id] = Math.max(size[n.id].w, sum));
+    })(rt);
+    (function place(n, left, d) {
+      var kids = n.children || [], w = W[n.id], own = size[n.id].w, x;
+      if (!kids.length) x = left + w / 2;
+      else {
+        var sum = kids.reduce(function (a, c) { return a + W[c.id]; }, 0) + GAP * (kids.length - 1);
+        var cl = left + (w - sum) / 2, xs = [];
+        kids.forEach(function (c) { xs.push(place(c, cl, d + 1)); cl += W[c.id] + GAP; });
+        x = (xs[0] + xs[xs.length - 1]) / 2;
+        x = Math.min(Math.max(x, left + own / 2), left + w - own / 2);
+      }
+      at[n.id] = { node: n, px: x, py: rowY[d] };
+      return x;
+    })(rt, 0, 0);
+    (function collect(n) {
+      nodes.push(at[n.id]);
+      (n.children || []).forEach(function (c) {
+        edges.push({ x1: at[n.id].px, y1: at[n.id].py + 20, x2: at[c.id].px, y2: at[c.id].py - 2 });
         collect(c);
       });
     })(rt);
-    return { nodes: nodes, edges: edges, span: Math.max(0, leafCursor - 1) * LEAF_GAP,
-      depthY: PADY + maxDepth * LEVEL_GAP, width: 0, height: 0 };
+    return { nodes: nodes, edges: edges, at: at, span: W[rt.id], depthY: y, width: 0, height: 0, left: 0 };
   }
 
   /* ---- DOM ---------------------------------------------------------------- */
-  var $canvas, $sizer, $zoom, $inner, $dock, $pills, nodeEls = {};
+  var $canvas, $sizer, $zoom, $inner, $dock, $pills, $note, $whole, $auto, nodeEls = {};
 
   function loadExercise(i) {
     idx = i;
+    SET = EXERCISES[i].set || BASE;
     root = F.parseTree(EXERCISES[i].tree);
     solution = F.solveTree(root, SET);
     meanings = solved[i] || (solved[i] = {});
     sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null;
-    layout = layoutTree(root);
+    hover = null; pin = null; whole = false; M = null;
+    $zoom.innerHTML = '';
+    layout = layoutTree(root, sizes(root));
     autoNN();
     buildCanvas();
     renderHead();
     renderDock();
     renderNav();
-    fitZoom();
+    fit(true);
   }
 
   function renderHead() {
     document.getElementById('d-title').textContent = '“' + EXERCISES[idx].sentence + '”';
+    // where this sentence stands among the others, and what it adds
+    document.getElementById('d-sub').innerHTML = '<span class="step">' + (idx + 1) + ' of ' + EXERCISES.length + '</span><span class="topic">' + esc(EXERCISES[idx].topic) + '</span>' +
+      (EXERCISES[idx].sub ? '<span class="detail">' + esc(EXERCISES[idx].sub) + '</span>' : '');
     var n = Object.keys(solvedFlag).length;
     document.getElementById('d-count').textContent = n + '/' + EXERCISES.length + ' solved';
     var tc = document.getElementById('d-tc'), tgt = document.getElementById('d-target');
     tc.classList.toggle('on', showTC);
     tc.setAttribute('aria-pressed', showTC ? 'true' : 'false');
     tgt.hidden = !showTC;
-    if (showTC) tgt.innerHTML = '<span class="lead">Target</span>' + nota(solution[root.id].term);
+    if (showTC) {
+      var goal = solution[root.id].term, named = EXERCISES[idx].fresh ? F.parseIn(SET, written(goal)) : null;   // the letters the answer is written with
+      tgt.innerHTML = '<span class="lead">Target</span>' + nota(named && named.ok ? (E.hasDef(goal) ? E.presupposed(named.ast) : named.ast) : goal);
+    }
   }
 
   function buildCanvas() {
@@ -467,100 +679,149 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       var wrap = el('div', 'tree-node' + (leaf ? ' node-leaf' : ''));
       wrap.style.left = entry.px + 'px';
       wrap.style.top = entry.py + 'px';
+      wrap.setAttribute('data-node', node.id);
       var box;
-      if (leaf) {
-        box = el('div', 'node-box', '<span class="node-word">' + E.toHTML(E.parse(E.asciiToUnicode(node.word))) + '</span>');
-      } else {
+      if (leaf) box = el('div', 'node-box');
+      else {
         box = el('button', 'node-box');
         box.type = 'button';
         box.addEventListener('click', function () { pickNode(node); });
       }
+      box.setAttribute('data-lkbox', node.id);
       wrap.appendChild(box);
-      var below = el('div', null);
-      below.style.display = 'contents';
+      var below = el('div', 'node-below');
       wrap.appendChild(below);
       $inner.appendChild(wrap);
-      nodeEls[node.id] = { wrap: wrap, box: box, below: below, leaf: leaf };
+      nodeEls[node.id] = { wrap: wrap, box: box, below: below, leaf: leaf, had: false };
     });
     refreshNodes();
   }
 
   function refreshNodes() {
+    try { M = L.model(SET, root, getMeaning); } catch (e) { M = null; }
     layout.nodes.forEach(function (entry) {
       var node = entry.node, ref = nodeEls[node.id], m = getMeaning(node);
-      if (ref.leaf) {
-        ref.below.innerHTML = '<span class="node-meaning">' + E.toHTML(m.term) + '</span>' +
-          '<span class="node-type-badge">' + typeHTML(m.type) + '</span>';
-        return;
-      }
       var avail = isAvailable(node), selected = !!(sel && sel.node.id === node.id);
-      var cls = ['node-box'];
-      if (avail) cls.push('available');
-      if (selected) cls.push('selected');
-      if (m) cls.push('done');
-      ref.box.className = cls.join(' ');
-      ref.box.innerHTML = '<span class="node-label">' + (node.label || '•') + '</span>' +
-        (m ? '' : '<span class="node-span">' + spanOf(node) + '</span>') +
-        (m && m.rule ? '<span class="node-rule-tag">' + m.rule + '</span>' : '');
-      var state = m ? 'resolved by ' + m.rule : avail ? 'ready to compose' : 'awaiting children';
-      ref.box.setAttribute('aria-label', (node.label || 'node') + ' (' + spanOf(node) + '), ' + state);
-      ref.below.innerHTML = m
-        ? '<span class="node-meaning fade-in">' + E.toHTML(m.term) + '</span><span class="node-type-badge">' + typeHTML(m.type) + '</span>'
-        : '<span class="node-meaning pending">' + (avail ? 'ready to compose' : 'awaiting children') + '</span>';
+      if (!ref.leaf) {
+        var cls = ['node-box'];
+        if (avail) cls.push('available');
+        if (selected) cls.push('selected');
+        if (m) cls.push('done');
+        ref.box.className = cls.join(' ');
+      }
+      ref.box.innerHTML = boxHTML(node, m, ref.leaf ? '' : m ? ', ' + spanOf(node) + ', resolved' : avail ? ', ready to compose' : ', awaiting children');
+      ref.below.innerHTML = belowHTML(node, m, avail, !ref.leaf && !!m && !ref.had);
+      ref.had = !!m;
     });
     measure();
+    drawLink();
   }
 
-  /* the tree's real extent, chips included, so nothing is clipped at the edges */
+  /* the tree's real extent, so nothing is clipped at the edges */
   function measure() {
-    var M = 14, minX = Infinity, maxX = -Infinity, maxY = 0;
+    var PAD = 14, minX = Infinity, maxX = -Infinity, maxY = 0;
     layout.nodes.forEach(function (entry) {
       var w = nodeEls[entry.node.id].wrap, half = w.offsetWidth / 2;
       minX = Math.min(minX, entry.px - half);
       maxX = Math.max(maxX, entry.px + half);
       maxY = Math.max(maxY, entry.py + w.offsetHeight);
     });
-    layout.width = Math.ceil(maxX - minX + 2 * M);
-    layout.height = Math.ceil(maxY + M);
-    $inner.style.left = (M - minX) + 'px';
+    layout.left = PAD - minX;
+    layout.width = Math.ceil(maxX - minX + 2 * PAD);
+    layout.height = Math.ceil(maxY + PAD);
+    $inner.style.left = layout.left + 'px';
     $zoom.style.width = layout.width + 'px';
     $zoom.style.height = layout.height + 'px';
-    fitZoom();
+    fit(false);
   }
 
-  function fitZoom() {
-    if (!layout || !layout.width) return;
-    var cw = $canvas.clientWidth - 12, ch = $canvas.clientHeight - 12;
+  /* The whole tree where it can be read at that size. Where it cannot (a deep
+     tree, a tall dock, a phone), the tree keeps a size that can be read and the
+     node in hand is brought into view with its daughters, close up on a phone;
+     the rest is a scroll away, and a button shows the whole tree. */
+  var ZMAX = 1.3, ZREAD = 0.74, ZWIDE = 0.7;
+  function boxOf(nodes) {
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    nodes.forEach(function (n) {
+      var e = layout.at[n.id], w = nodeEls[n.id].wrap;
+      x0 = Math.min(x0, e.px - w.offsetWidth / 2); x1 = Math.max(x1, e.px + w.offsetWidth / 2);
+      y0 = Math.min(y0, e.py); y1 = Math.max(y1, e.py + w.offsetHeight);
+    });
+    return { x: x0 + layout.left - 12, y: y0 - 14, w: x1 - x0 + 24, h: y1 - y0 + 24 };
+  }
+  function fit(jump) {
+    if (!layout || !layout.width || !$inner) return;
+    var cw = $canvas.clientWidth - 16, ch = $canvas.clientHeight - 16;
     if (cw <= 0 || ch <= 0) return;
-    var z = Math.min(cw / layout.width, ch / layout.height, 1.15);
-    z = Math.max(0.56, z);
+    var zAll = Math.min(cw / layout.width, ch / layout.height, ZMAX);
+    var narrow = $canvas.clientWidth < 430, tight = zAll < (narrow ? ZREAD : ZWIDE);
+    $whole.hidden = !tight;
+    $whole.textContent = whole ? 'Close up' : 'Whole tree';
+    $whole.setAttribute('aria-pressed', whole ? 'true' : 'false');
+    var z = Math.max(zAll, 0.28), box = null;
+    if (tight && !whole) {
+      var n = sel ? sel.node : firstAvailable() || root;
+      box = boxOf([n].concat(n.children || []));
+      z = narrow ? Math.min(1, Math.max(0.62, Math.min(cw / box.w, ch / box.h))) : ZWIDE;
+    }
     $zoom.style.transform = 'scale(' + z + ')';
     $sizer.style.width = Math.ceil(layout.width * z) + 'px';
     $sizer.style.height = Math.ceil(layout.height * z) + 'px';
+    var to = box ? { left: Math.round((box.x + box.w / 2) * z + 8 - $canvas.clientWidth / 2), top: Math.round((box.y + box.h / 2) * z + 8 - $canvas.clientHeight / 2) } : { left: 0, top: 0 };
+    to.behavior = jump || reduced ? 'auto' : 'smooth';
+    try { $canvas.scrollTo(to); } catch (e) { $canvas.scrollLeft = to.left; $canvas.scrollTop = to.top; }
+  }
+
+  /* ---- what goes with what ------------------------------------------------- */
+  function specAt(t) {
+    if (!t || !t.closest || !M) return null;
+    var v = t.closest('.lk[data-b], .lk[data-v]');
+    if (v && v.closest('[data-fn]')) {
+      var tok = L.readToken(v), link = null;
+      try { link = L.varLink(M, tok); } catch (e) { link = null; }
+      if (link) return { tok: tok };
+    }
+    var wrap = t.closest('.tree-node');
+    return wrap ? { node: wrap.getAttribute('data-node'), step: !!t.closest('.node-rule-tag') } : null;
+  }
+  function linkOf(spec) {
+    if (!spec || !M) return null;
+    try { return spec.tok ? L.varLink(M, spec.tok) : (L.nodeLink(M, spec.node, !!spec.step) || L.nodeLink(M, spec.node, !spec.step)); } catch (e) { return null; }
+  }
+  function sameSpec(a, b) { return !a === !b && (!a || (a.node === b.node && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok))); }
+  function drawLink() {
+    var viewing = sel && sel.mode === 'view' ? { node: sel.node.id } : null;
+    var shown = hover || pin, link = linkOf(shown || viewing);
+    L.paint($canvas, M, link);
+    var say = shown && link ? link.say : '';
+    $note.hidden = !say;
+    if ($note.textContent !== say) $note.textContent = say;
+    return link;
   }
 
   /* ---- interaction -------------------------------------------------------- */
   function pickNode(node) {
     var m = getMeaning(node);
+    pin = null; whole = false;
     if (m) { sel = { node: node, mode: 'view', m: m }; chosen = null; fb = null; rejected = {}; renderAll(); return; }
-    if (!isAvailable(node)) { fb = { kind: 'info', msg: 'Work bottom-up. A node lights up once its children have meanings.' }; renderDock(); return; }
+    if (!isAvailable(node)) { fb = { kind: 'info', msg: 'Work from the words up. A node lights up once its daughters have meanings.' }; renderDock(); return; }
     sel = { node: node, mode: 'compose' }; chosen = null; val = ''; fb = null; rejected = {}; hint = null;
     renderAll();
     var first = $dock.querySelector('.rule-chip');
-    if (first) first.focus();
+    if (first && !auto.on) first.focus({ preventScroll: true });
   }
 
   function pickRule(entry) {
     if (!entry.ok) { rejected[entry.key] = entry.reason; hint = { bad: true, text: entry.reason }; renderDock(); return; }
     var node = sel.node, result = entry.result, isPM = entry.key === 'pm';
-    if (!isPM && E.isNormal(result.term) && (!entry.raw || E.alphaEqual(result.term, entry.raw))) {
+    if (!isPM && !entry.isPA && E.isNormal(result.term) && (!entry.raw || E.alphaEqual(result.term, entry.raw))) {
       resolveNode(node, { term: E.prettifyVars(result.term), type: result.type, rule: entry.abbr });
       sel = null; chosen = null; rejected = {};
       fb = { kind: 'good', msg: entry.name + ' applied. Nothing to β-reduce.' };
       renderAll(); return;
     }
-    chosen = { rule: entry, result: result, raw: entry.raw, isPM: isPM,
-               sisters: isPM ? node.children.map(getMeaning) : null };
+    chosen = { rule: entry, result: result, raw: entry.raw || result.raw, isPM: isPM, isPA: !!entry.isPA, idx: entry.idx, v: entry.v,
+               sisters: isPM ? realChildren(node).map(getMeaning) : null };
     val = ''; fb = null;
     renderDock(); focusEntry();
   }
@@ -571,25 +832,56 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     refreshNodes(); renderHead();
   }
 
+  /* the app's check: why an answer cannot be read, and what is wrong with one
+     that can (feedback.js) */
   function check() {
     if (!chosen) return;
-    var parsed = E.tryParse(val);
-    if (!parsed.ok) { fb = { kind: 'bad', msg: 'That expression could not be read. Check the brackets and operators.' }; renderDock(); focusEntry(); return; }
-    var stuNorm = E.normalize(parsed.ast);
-    if (E.equivACη(stuNorm, chosen.result.term)) {
+    var target = chosen.result, src = Fbk.tidy(val, target.term), parsed = F.parseIn(SET, src);
+    if (!parsed.ok) { fb = { kind: 'bad', msg: Fbk.unreadable(SET, src) || Fbk.GENERAL }; renderDock(); focusEntry(); return; }
+    var judged = F.judgeAnswer(parsed.ast, target.term);
+    if (judged === 'ok') {
       var name = chosen.rule.name, node = sel.node;
-      resolveNode(node, { term: E.isNormal(parsed.ast) ? parsed.ast : stuNorm, type: chosen.result.type, rule: chosen.rule.abbr });
+      resolveNode(node, { term: E.hasDef(target.term) ? E.presupposed(parsed.ast) : parsed.ast, type: target.type, rule: chosen.rule.abbr });
       sel = null; chosen = null; val = '';
       fb = { kind: 'good', msg: 'Correct. ' + label(node) + ' resolved by ' + name + '.' };
       renderAll(); return;
     }
-    if (!E.isNormal(parsed.ast)) fb = { kind: 'bad', msg: 'Keep going: that still contains a β-redex. Reduce it fully.' };
+    var found = null;
+    if (judged !== 'reduce') {
+      try {
+        found = Fbk.diagnose(SET, parsed.ast, target.term, { rule: chosen.isPA ? 'PA' : chosen.isPM ? 'PM' : chosen.rule.abbr, raw: chosen.raw, type: target.type, traces: F.indexTypes(SET, root),
+          sisters: chosen.isPM ? chosen.sisters.map(function (x) { return x.term; }) : null, inner: chosen.isPA ? target.inner : null, v: chosen.isPA ? chosen.v : null });
+      } catch (e) { found = null; }
+    }
+    if (judged === 'reduce') fb = { kind: 'bad', msg: 'The meaning is right, but a function is still applied to its argument. Put the argument in for the variable (β-reduction) and write the result.' };
+    else if (found) fb = { kind: 'bad', msg: found.msg };
+    else if (chosen.isPA) fb = { kind: 'bad', msg: 'Not quite. Write λ' + sub(chosen.v) + ' and then the meaning of the daughter, so that the λ binds ' + sub(chosen.v) + '.' };
+    else if (!E.isNormal(parsed.ast)) fb = { kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' };
     else if (chosen.isPM) fb = { kind: 'bad', msg: 'Not quite. Predicate Modification gives λx.[A(x) ∧ B(x)]: conjoin the two sisters under one variable.' };
     else fb = { kind: 'bad', msg: 'Not equivalent yet. Check which variable each argument replaces.' };
     renderDock(); focusEntry();
   }
 
-  function reveal() { val = E.toStr(E.normalize(chosen.result.term)); renderDock(); focusEntry(); }
+  /* The answer as the demo writes it. Where the engine had to rename a bound
+     variable it numbers it (t1, t2); an exercise may name the letters to use
+     in their place, as its worksheet's own target does. Kept only if the
+     result reads back as the same formula. */
+  function written(term) {
+    var str = E.toStr(term), fresh = EXERCISES[idx].fresh;
+    if (!fresh) return str;
+    var free = {}, names = {}, out = str, m, re = /[A-Za-z][A-Za-z0-9]*'*/g;
+    E.freeVars(term).forEach(function (v) { free[v] = 1; });
+    while ((m = re.exec(str))) names[m[0]] = 1;
+    Object.keys(names).filter(function (n) { return /^[a-z]\d+$/.test(n) && !free[n]; }).forEach(function (n) {
+      var to = fresh.filter(function (c) { return !names[c]; })[0];
+      if (!to) return;
+      names[to] = 1;
+      out = out.replace(new RegExp('(^|[^A-Za-z0-9])' + n + "(?![A-Za-z0-9'])", 'g'), '$1' + to);
+    });
+    var back = F.parseIn(SET, out);
+    return back.ok && F.judgeAnswer(back.ast, term) === 'ok' ? out : str;
+  }
+  function reveal() { val = written(E.normalize(chosen.result.term)); renderDock(); focusEntry(); }
 
   function resetNode(node) {
     // a node's meaning feeds every ancestor, so clear those too
@@ -599,7 +891,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
         .filter(function (p) { return (p.children || []).indexOf(n) >= 0; })[0];
       if (parent) clearUp(parent);
     })(node);
-    delete solvedFlag[idx];
+    delete solvedFlag[idx]; delete played[idx];
     autoNN();
     sel = null; fb = null; chosen = null;
     renderAll(); renderHead();
@@ -607,19 +899,20 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 
   function resetAll() {
     solved[idx] = meanings = {};
-    delete solvedFlag[idx];
+    delete solvedFlag[idx]; delete played[idx];
     autoNN();
-    sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null;
+    sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null; pin = null; hover = null; whole = false;
     renderAll(); renderHead();
   }
 
   /* ---- β-reduction entry ---------------------------------------------------- */
   var entryInput = null, liveEl = null;
   var CTRL_MAP = { l: 'λ', a: '∀', e: '∃', n: '¬', m: '→', '7': '∧', '\\': '∨' };
-  var PALETTE = [['λ', '∀', '∃'], ['∧', '∨', '¬', '→'], ['[', ']', '(', ')']];
+  var PALETTE = [[['λ', 'L'], ['∀', 'A'], ['∃', 'E']], [['∧', '&'], ['∨', '|'], ['¬', '~'], ['→', '->']], [['[', ''], [']', ''], ['(', ''], [')', '']]];
   function focusEntry() {
+    if (auto.on) return;
     requestAnimationFrame(function () {
-      if (entryInput) { entryInput.focus(); var p = entryInput.value.length; entryInput.setSelectionRange(p, p); }
+      if (entryInput) { entryInput.focus({ preventScroll: true }); var p = entryInput.value.length; entryInput.setSelectionRange(p, p); }
     });
   }
   function insertSym(txt) {
@@ -628,7 +921,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     var e2 = entryInput.selectionEnd != null ? entryInput.selectionEnd : val.length;
     val = val.slice(0, s) + txt + val.slice(e2);
     entryInput.value = val; updateLive();
-    requestAnimationFrame(function () { entryInput.focus(); entryInput.setSelectionRange(s + txt.length, s + txt.length); });
+    requestAnimationFrame(function () { entryInput.focus({ preventScroll: true }); entryInput.setSelectionRange(s + txt.length, s + txt.length); });
   }
   function updateLive() {
     if (!liveEl) return;
@@ -642,35 +935,40 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   /* ---- dock ------------------------------------------------------------------ */
   function feedbackEl(f) {
     var icon = f.kind === 'good' ? '✓' : f.kind === 'bad' ? '✕' : '›';
-    return el('div', 'feedback ' + (f.kind === 'info' ? '' : f.kind) + ' fade-in',
-      '<span class="fi" aria-hidden="true">' + icon + '</span><div>' + f.msg + '</div>');
+    var box = el('div', 'feedback ' + (f.kind === 'info' ? '' : f.kind) + ' fade-in', '<span class="fi" aria-hidden="true">' + icon + '</span>');
+    var text = el('div'); text.textContent = f.msg;
+    box.appendChild(text);
+    return box;
   }
+  function ghost(text, fn) { var b = el('button', 'btn-ghost', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function primary(text, fn) { var b = el('button', 'btn-primary', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
 
   function renderDock() {
     entryInput = null; liveEl = null;
     $dock.innerHTML = '';
 
     if (!sel && allDone()) {
-      var last = idx === EXERCISES.length - 1;
-      var done = el('div', 'feedback good fade-in',
-        '<span class="fi" aria-hidden="true">✓</span><div>Derivation complete. The root meaning is computed.' +
-        '<span class="note">' + EXERCISES[idx].note + '</span></div>');
-      $dock.appendChild(done);
-      if (!last) {
-        var row = el('div', 'dock-row');
-        var next = el('button', 'btn-ghost', 'Next sentence →');
-        next.type = 'button';
-        next.addEventListener('click', function () { loadExercise(idx + 1); });
-        row.appendChild(next);
-        $dock.appendChild(row);
+      var last = idx === EXERCISES.length - 1, was = !!played[idx], row = el('div', 'dock-row');
+      var tip = tipped || was ? '' : (canHover ? 'Point at a node or a variable to see where its parts come from.' : 'Tap a word or a node to see where its parts come from.');
+      tipped = tipped || !was;
+      $dock.appendChild(el('div', 'feedback good fade-in',
+        '<span class="fi" aria-hidden="true">✓</span><div>' + (was ? 'That was one derivation, played for you.' : 'Derivation complete. The root gives the truth conditions.') +
+        '<span class="note">' + esc(EXERCISES[idx].note) + (tip ? ' ' + tip : '') + (last ? ' The library goes on to plurals, events, modals and attitudes.' : '') + '</span></div>'));
+      if (!last) row.appendChild(primary(was ? 'Your turn: next sentence →' : 'Next sentence →', function () { loadExercise(idx + 1); }));
+      else {
+        var more = el('a', 'btn-primary', 'Try more in COMPOSE <span aria-hidden="true">↗</span>');
+        more.href = APP; more.target = '_blank'; more.rel = 'noopener';
+        row.appendChild(more);
       }
+      if (was) row.appendChild(ghost('↺ Try this one', resetAll));
+      $dock.appendChild(row);
       return;
     }
 
     if (!sel) {
       var avail = layout.nodes.some(function (e) { return isAvailable(e.node); });
-      $dock.appendChild(el('div', 'dock-hint', avail ? 'Select a highlighted node to compute its meaning.'
-        : 'Work bottom-up. A node lights up once its children have meanings.'));
+      $dock.appendChild(el('div', 'dock-hint', avail ? 'Select a highlighted node to work out its meaning.'
+        : 'Work from the words up. A node lights up once its daughters have meanings.'));
       if (fb) $dock.appendChild(feedbackEl(fb));
       return;
     }
@@ -678,15 +976,11 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     if (sel.mode === 'view') {
       $dock.appendChild(el('div', 'dock-label', label(sel.node) + ' · resolved ' + (sel.m.auto ? 'automatically ' : '') + 'by ' + sel.m.rule));
       $dock.appendChild(el('div', 'compose-line', nota(sel.m.term) + ' <span class="node-type-badge">' + typeHTML(sel.m.type) + '</span>'));
+      var link = linkOf({ node: sel.node.id });
+      if (link && link.say) { var say = el('div', 'dock-say'); say.textContent = link.say; $dock.appendChild(say); }
       var vrow = el('div', 'dock-row');
-      if (!sel.m.auto) {
-        var rst = el('button', 'btn-ghost', '↺ Reset this node'); rst.type = 'button';
-        rst.addEventListener('click', function () { resetNode(sel.node); });
-        vrow.appendChild(rst);
-      }
-      var cls = el('button', 'btn-ghost', 'Close'); cls.type = 'button';
-      cls.addEventListener('click', function () { sel = null; fb = null; renderAll(); });
-      vrow.appendChild(cls);
+      if (!sel.m.auto) vrow.appendChild(ghost('↺ Reset this node', function () { resetNode(sel.node); }));
+      vrow.appendChild(ghost('Close', function () { sel = null; fb = null; renderAll(); }));
       $dock.appendChild(vrow);
       return;
     }
@@ -699,8 +993,9 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       rulesFor(sel.node).forEach(function (entry) {
         var rej = rejected[entry.key];
         var chip = el('button', 'rule-chip' + (rej ? ' rejected' : ''),
-          (rej ? '<span class="rc-mark" aria-hidden="true">✕</span>' : '') + entry.name + ' <span class="rc-abbr">' + entry.abbr + '</span>');
+          (rej ? '<span class="rc-mark" aria-hidden="true">✕</span>' : '') + esc(entry.name) + ' <span class="rc-abbr">' + esc(entry.abbr) + '</span>');
         chip.type = 'button';
+        chip.setAttribute('data-rule', entry.key);
         if (rej) { chip.setAttribute('aria-disabled', 'true'); chip.title = rej; }
         else chip.title = entry.desc;
         chip.addEventListener('click', function () { if (!rej) pickRule(entry); });
@@ -709,28 +1004,34 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
         chip.addEventListener('focus', show);
         rr.appendChild(chip);
       });
-      var cancel = el('button', 'btn-ghost', 'Cancel'); cancel.type = 'button';
-      cancel.addEventListener('click', function () { sel = null; hint = null; renderAll(); });
-      rr.appendChild(cancel);
+      rr.appendChild(ghost('Cancel', function () { sel = null; hint = null; renderAll(); }));
       $dock.appendChild(rr);
-      var h = el('div', 'dock-hint' + (hint && hint.bad ? ' bad' : ''),
-        hint ? hint.text : 'Pick the rule you think applies. A wrong choice is marked in red with the reason.');
+      var h = el('div', 'dock-hint' + (hint && hint.bad ? ' bad' : ''));
+      h.textContent = hint ? hint.text : 'Pick the rule you think applies. A wrong choice is marked in red with the reason.';
       h.id = 'rule-hint';
       $dock.appendChild(h);
       return;
     }
 
-    $dock.appendChild(el('div', 'dock-label',
-      chosen.rule.name + ': ' + (chosen.isPM ? 'write the modified predicate' : 'apply <span style="text-transform:none">β</span>-reduction')));
-    $dock.appendChild(el('div', 'compose-line', chosen.isPM
+    var top = el('div', 'dock-top');
+    top.appendChild(el('div', 'dock-label',
+      esc(chosen.rule.name) + ': ' + (chosen.isPA ? 'write the <span style="text-transform:none">λ</span>-abstraction over <span style="text-transform:none">' + esc(sub(chosen.v)) + '</span>'
+        : chosen.isPM ? 'write the modified predicate' : 'apply <span style="text-transform:none">β</span>-reduction')));
+    top.appendChild(ghost('Back', function () { chosen = null; fb = null; renderAll(); }));
+    $dock.appendChild(top);
+    $dock.appendChild(el('div', 'compose-line', chosen.isPA
+      ? '<span class="lead">bind ' + esc(sub(chosen.v)) + ' with λ in</span>' + nota(chosen.result.inner)
+      : chosen.isPM
       ? '<span class="lead">conjoin the sisters</span>' + nota(chosen.sisters[0].term) + ' <span class="pm-op">⊓</span> ' + nota(chosen.sisters[1].term)
       : '<span class="lead">reduce</span>' + nota(chosen.raw || chosen.result.term)));
     var erow = el('div', 'entry-row');
-    var entry = el('div', 'entry' + (fb && fb.kind === 'bad' ? ' err' : ''));
+    var entry = el('div', 'entry' + (fb && fb.kind === 'bad' ? ' err' : '') + (auto.on ? ' typing' : ''));
     entryInput = document.createElement('input');
-    entryInput.spellcheck = false; entryInput.autocomplete = 'off'; entryInput.setAttribute('autocapitalize', 'off');
-    entryInput.setAttribute('aria-label', chosen.isPM ? 'The modified predicate' : 'The β-reduced result');
-    entryInput.placeholder = chosen.isPM ? 'λx.[ … ]' : 'Type the β-reduced result';
+    entryInput.type = 'text';
+    entryInput.spellcheck = false; entryInput.autocomplete = 'off';
+    entryInput.setAttribute('autocapitalize', 'off'); entryInput.setAttribute('autocorrect', 'off');
+    entryInput.setAttribute('aria-label', chosen.isPA ? 'The λ-abstraction' : chosen.isPM ? 'The modified predicate' : 'The β-reduced result');
+    entryInput.placeholder = chosen.isPA ? 'λ' + sub(chosen.v) + '. …' : chosen.isPM ? 'λx.[ … ]' : 'Type the β-reduced result';
     entryInput.value = val;
     entryInput.addEventListener('input', function () { val = entryInput.value; updateLive(); });
     entryInput.addEventListener('keydown', function (ev) {
@@ -743,32 +1044,34 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     });
     liveEl = el('span', 'live');
     entry.appendChild(entryInput); entry.appendChild(liveEl);
-    var checkBtn = el('button', 'btn-primary', 'Check'); checkBtn.type = 'button';
-    checkBtn.addEventListener('click', check);
-    erow.appendChild(entry); erow.appendChild(checkBtn);
+    erow.appendChild(entry); erow.appendChild(primary('Check', check));
     $dock.appendChild(erow);
     updateLive();
 
     var tools = el('div', 'dock-row');
     var pal = el('div', 'palette');
-    PALETTE.forEach(function (grp, gi) {
-      if (gi > 0) pal.appendChild(el('span', 'sep'));
+    (EXERCISES[idx].keys ? EXERCISES[idx].keys.concat([PALETTE[2]]) : PALETTE).forEach(function (grp, gi) {
+      if (gi > 0) pal.appendChild(el('span', 'sep' + (gi === 2 ? ' br' : '')));
       grp.forEach(function (g) {
-        var k = el('button', 'sym-key', g); k.type = 'button'; k.setAttribute('aria-label', 'Insert ' + g);
-        k.addEventListener('mousedown', function (e) { e.preventDefault(); insertSym(g); });
-        k.addEventListener('click', function (e) { if (e.detail === 0) insertSym(g); });
+        var k = el('button', 'sym-key' + (gi === 2 ? ' br' : ''), g[0]); k.type = 'button';
+        k.setAttribute('aria-label', 'Insert ' + g[0]);
+        if (g[1]) k.title = 'Or type ' + g[1];
+        k.addEventListener('mousedown', function (e) { e.preventDefault(); insertSym(g[0]); });
+        k.addEventListener('click', function (e) { if (e.detail === 0) insertSym(g[0]); });
         pal.appendChild(k);
       });
     });
     tools.appendChild(pal);
     tools.appendChild(el('span', 'grow'));
-    var rev = el('button', 'btn-ghost', 'Reveal'); rev.type = 'button';
-    rev.addEventListener('click', reveal);
-    var back = el('button', 'btn-ghost', 'Back'); back.type = 'button';
-    back.addEventListener('click', function () { chosen = null; fb = null; renderAll(); });
-    tools.appendChild(rev); tools.appendChild(back);
+    tools.appendChild(ghost('Reveal', reveal));
     $dock.appendChild(tools);
-    if (fb) $dock.appendChild(feedbackEl(fb));
+    if (fb) { var said = feedbackEl(fb); $dock.appendChild(said); if (said.scrollIntoView && !auto.on) said.scrollIntoView({ block: 'nearest' }); }
+    else if (chosen.isPA) $dock.appendChild(el('div', 'alias-hint', 'From the keyboard: <code>L' + esc(chosen.v) + '.</code> for λ' + esc(sub(chosen.v)) + '.'));
+    else if (E.hasDef(chosen.result.term)) $dock.appendChild(el('div', 'alias-hint keep', E.typeToStr(chosen.result.type) === 't'
+      ? 'The condition is a presupposition here. Write it in front as <code>∂(…)</code>, then ∧ and the rest. From the keyboard: <code>\\dd</code> for ∂.'
+      : 'The function is defined only under its condition. Write the condition for this argument, a colon, then the value.'));
+    else if (EXERCISES[idx].alias) $dock.appendChild(el('div', 'alias-hint', EXERCISES[idx].alias));
+    else $dock.appendChild(el('div', 'alias-hint', 'From the keyboard: <code>L</code> for λ, <code>A</code> for ∀, <code>&amp;</code> for ∧ and <code>-&gt;</code> for →.'));
   }
 
   function setHint(h) {
@@ -783,7 +1086,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     EXERCISES.forEach(function (ex, i) {
       var p = el('button', 'nav-pill' + (i === idx ? ' active' : '') + (solvedFlag[i] ? ' solved' : ''), String(i + 1));
       p.type = 'button';
-      p.title = ex.sentence;
+      p.title = ex.topic + ': ' + ex.sentence;
       p.setAttribute('aria-label', 'Sentence ' + (i + 1) + ': ' + ex.sentence + (solvedFlag[i] ? ', solved' : ''));
       if (i === idx) p.setAttribute('aria-current', 'true');
       p.addEventListener('click', function () { loadExercise(i); });
@@ -793,6 +1096,58 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 
   function renderAll() { refreshNodes(); renderDock(); renderNav(); }
 
+  /* ---- the first sentence, played once ----------------------------------------
+     When the demo comes into view it works "Frodo runs" by itself: the node,
+     the rule, the answer typed out, and what the step did. It stops at the
+     first click or key, and does not run where motion is turned down. */
+  function later(ms, fn) { auto.timers.push(setTimeout(function () { if (auto.on) fn(); }, ms)); }
+  function press(node) { if (node) node.classList.add('pressing'); }
+  function stopAuto() {
+    if (!auto.on) return;
+    auto.on = false;
+    auto.timers.forEach(clearTimeout); auto.timers = [];
+    $auto.hidden = true;
+    $dock.setAttribute('aria-live', 'polite');
+    Array.prototype.forEach.call(document.querySelectorAll('.pressing, .typing'), function (x) { x.classList.remove('pressing', 'typing'); });
+    if (pin) { pin = null; drawLink(); }
+  }
+  function startAuto() {
+    if (auto.done || touched || reduced || document.hidden || idx !== 0 || sel || !isAvailable(root)) return;
+    auto.done = true; auto.on = true;
+    $auto.hidden = false;
+    $dock.setAttribute('aria-live', 'off');
+    var answer = E.toStr(solution[root.id].term);
+    later(1000, function () {
+      pickNode(root);
+      later(1400, function () {
+        press($dock.querySelector('.rule-chip[data-rule="fa"]'));
+        later(500, function () {
+          var fa = rulesFor(root).filter(function (r) { return r.key === 'fa'; })[0];
+          if (!fa) { stopAuto(); return; }
+          pickRule(fa);
+          later(1000, function type() {
+            if (val.length < answer.length) {
+              val += answer.charAt(val.length);
+              if (entryInput) { entryInput.value = val; updateLive(); }
+              later(170, type);
+              return;
+            }
+            later(600, function () {
+              press($dock.querySelector('.btn-primary'));
+              later(500, function () {
+                check();
+                later(1200, function () {
+                  pin = { node: root.id, step: true }; drawLink();
+                  later(4200, stopAuto);
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
   /* ---- boot ------------------------------------------------------------------- */
   function boot() {
     $canvas = document.getElementById('demo-canvas');
@@ -800,12 +1155,59 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     $zoom = document.getElementById('demo-zoom');
     $dock = document.getElementById('demo-dock');
     $pills = document.getElementById('demo-pills');
+    $note = document.getElementById('link-note');
+    $whole = document.getElementById('d-whole');
+    $auto = document.getElementById('d-auto');
     document.getElementById('d-tc').addEventListener('click', function () { showTC = !showTC; renderHead(); });
     document.getElementById('d-reset').addEventListener('click', resetAll);
+    $whole.addEventListener('click', function () { whole = !whole; fit(false); });
+
+    // anything the visitor does ends the played derivation, before it is acted on
+    var mine = function () { touched = true; stopAuto(); };
+    document.addEventListener('pointerdown', mine, true);
+    document.addEventListener('keydown', mine, true);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAuto(); });
+
+    // pointing at a node or a variable lights what belongs with it
+    $canvas.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch' || auto.on) return;
+      var s = specAt(e.target);
+      if (!sameSpec(s, hover)) { hover = s; drawLink(); }
+    });
+    $canvas.addEventListener('pointerleave', function () { if (hover) { hover = null; drawLink(); } });
+    // a tap or a click on a word keeps it lit; one anywhere else lets it go
+    $canvas.addEventListener('click', function (e) {
+      var wrap = e.target.closest && e.target.closest('.tree-node.node-leaf'), was = pin;
+      pin = wrap ? { node: wrap.getAttribute('data-node') } : null;
+      if (was && pin && was.node === pin.node) pin = null;
+      if (was || pin) drawLink();
+    });
+
+    var narrow = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
+    var tools = document.querySelector('.d-tools');
+    // on a phone the tools go up into the top row and the note that it is playing sits by the title; otherwise the other way round
+    var seat = function () {
+      var eb = document.querySelector('.d-eyebrow'), tr = document.querySelector('.d-title-row');
+      if (narrow && narrow.matches) { eb.appendChild(tools); tr.appendChild($auto); }
+      else { tr.appendChild(tools); eb.insertBefore($auto, eb.querySelector('.spacer')); }
+    };
+    seat();
+    if (narrow && narrow.addEventListener) narrow.addEventListener('change', seat);
+    if (!canHover) $auto.textContent = 'Playing. Tap to take over.';
+
     loadExercise(0);
-    new ResizeObserver(fitZoom).observe($canvas);
-    window.addEventListener('resize', fitZoom);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (layout) measure(); });
+    new ResizeObserver(function () { fit(false); }).observe($canvas);
+    window.addEventListener('resize', function () { fit(false); });
+    var ready = function () {
+      if (layout && !Object.keys(meanings).some(function (k) { return !meanings[k].auto; }) && !auto.on) loadExercise(idx);
+      if ('IntersectionObserver' in window && !reduced) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (x) { if (x.isIntersecting && x.intersectionRatio >= 0.5) { io.disconnect(); startAuto(); } });
+        }, { threshold: [0.5] });
+        io.observe(document.querySelector('.demo'));
+      }
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready); else ready();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
