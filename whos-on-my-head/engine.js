@@ -9,17 +9,20 @@
     const N = players.length, M = questions.length, bits = questions.map(q => bytes(q.yes)), folded = players.map(p => fold(p.name));
     const has = (j, i) => bits[j][i >> 3] >> (7 - (i & 7)) & 1;
     // Most questions have a plain yes or no for every player; the fuzzy ones have their own chance of a yes for each player.
-    const YES = questions.map((q, j) => q.chance ? Float64Array.from(bytes(q.chance), c => c ? Math.min(1 - WRONG, Math.max(WRONG, c / 255)) : .5) : q.some ? Float64Array.from(players, (_, i) => bits[j][i >> 3] >> (7 - (i & 7)) & 1 ? 1 - WRONG : WRONG) : null);
-    // some: chances for a few players that replace the ones above, such as a second country. [player, chance in 255ths, player, ...]
-    questions.forEach((q, j) => { for (let k = 0; q.some && k < q.some.length; k += 2) YES[j][q.some[k]] = Math.min(1 - WRONG, Math.max(WRONG, q.some[k + 1] / 255)); });
+    // some: chances for a few players that replace the ones above, such as a second country or a club he never got a game for. [player, chance in 255ths, player, ...]
+    const near = c => Math.min(1 - WRONG, Math.max(WRONG, c / 255)), YES = questions.map(q => q.chance ? Float64Array.from(bytes(q.chance), c => c ? near(c) : .5) : null), odd = questions.map(q => q.some ? new Map() : null);
+    questions.forEach((q, j) => { for (let k = 0; q.some && k < q.some.length; k += 2) { odd[j].set(q.some[k], near(q.some[k + 1])); if (YES[j]) YES[j][q.some[k]] = near(q.some[k + 1]); } });
     const ans = (y, s) => [(1 - s) * y, (1 - s) * (1 - y), s];                  // yes, no, sort of
     const T = ans(1 - WRONG, S2), F = ans(WRONG, S2), ent = a => -a.reduce((t, x) => t + x * lg(x), 0), PLAIN = ent(T);
     const FZ = YES.map(Y => Y && (() => { const A = [0, 1, 2].map(() => new Float64Array(N)), noise = new Float64Array(N);
       Y.forEach((y, i) => { const a = ans(y, S0 + S1 * y * (1 - y)); a.forEach((x, k) => A[k][i] = x); noise[i] = ent(a); }); return {A, noise}; })());
+    // the players a plain question isn't plain for: OD holds [player, yes, no, sort of, noise] by question, mine [question, yes, no, sort of, noise] by player
+    const mine = Array.from({length: N}, () => []), OD = odd.map((m, j) => m && !YES[j] ? [...m].map(([i, y]) => { const a = ans(y, S0 + S1 * y * (1 - y)), h = ent(a); mine[i].push([j, ...a, h]); return [i, ...a, h]; }) : null);
+    const isOdd = (j, i) => !!OD[j] && odd[j].has(i);
     const lists = Array.from({length: N}, () => []);                            // the plain questions with a yes, for each player
-    bits.forEach((b, j) => { if (!YES[j]) b.forEach((v, c) => { if (v) for (let k = 0; k < 8; k++) if (v >> (7 - k) & 1 && c * 8 + k < N) lists[c * 8 + k].push(j); }); });
-    const gap = questions.map(q => q.chance ? bytes(q.chance) : null), unknown = (j, i) => !!gap[j] && gap[j][i] === 0;            // a chance of 0 stands for no data
-    const chance = (j, i) => YES[j] ? YES[j][i] : has(j, i) ? 1 - WRONG : WRONG;
+    bits.forEach((b, j) => { if (!YES[j]) b.forEach((v, c) => { if (v) for (let k = 0; k < 8; k++) if (v >> (7 - k) & 1 && c * 8 + k < N && !isOdd(j, c * 8 + k)) lists[c * 8 + k].push(j); }); });
+    const gap = questions.map(q => q.chance ? bytes(q.chance) : null), unknown = (j, i) => !!gap[j] && gap[j][i] === 0 && !odd[j]?.has(i);            // a chance of 0 stands for no data
+    const chance = (j, i) => YES[j] ? YES[j][i] : odd[j]?.get(i) ?? (has(j, i) ? 1 - WRONG : WRONG);
     const norm = p => { let t = 0; for (const x of p) t += x; return p.map(x => x / t); };
 
     function find(name) {
@@ -50,30 +53,31 @@
       const pt = q[t]; if (n === 1 || pt > .999) return [[1, "guess", ids[t], pt]];
       let H = 0, r = 0; for (let a = 0; a < n; a++) if (a !== t) { const x = q[a] / (1 - pt); H -= x * lg(x); if (x > r) r = x; }
       const out = [[1 + (1 - pt) * left(H, r), "guess", ids[t], pt]];
-      const y = new Float64Array(M), e = new Float64Array(M); let E = 0;
-      for (let a = 0; a < n; a++) { E += ql[a]; for (const j of lists[ids[a]]) { y[j] += q[a]; e[j] += ql[a]; } }
+      const y = new Float64Array(M), e = new Float64Array(M), o = new Float64Array(M), oe = new Float64Array(M), X = [0, 1, 2, 3].map(() => new Float64Array(M)), at = new Int32Array(N).fill(-1); let E = 0;
+      for (let a = 0; a < n; a++) { E += ql[a]; for (const j of lists[ids[a]]) { y[j] += q[a]; e[j] += ql[a]; }
+        at[ids[a]] = a; for (const x of mine[ids[a]]) { const j = x[0]; o[j] += q[a]; oe[j] += ql[a]; for (let k = 0; k < 4; k++) X[k][j] += q[a] * x[k + 1]; } }
       const P = [], gain = [];
       for (let j = 0; j < M; j++) {
         if (asked.has(j)) continue;
         let a, noise;
         if (FZ[j]) { const {A, noise: h} = FZ[j]; let u = 0, v = 0, w = 0; noise = 0; for (let b = 0; b < n; b++) { const i = ids[b]; u += A[0][i] * q[b]; v += A[1][i] * q[b]; w += A[2][i] * q[b]; noise += h[i] * q[b]; } a = [u, v, w]; }
-        else { a = T.map((x, k) => x * y[j] + F[k] * (1 - y[j])); noise = PLAIN; }
+        else { a = T.map((x, k) => x * y[j] + F[k] * (1 - y[j] - o[j]) + X[k][j]); noise = PLAIN * (1 - o[j]) + X[3][j]; }
         P[j] = a; const g = -a.reduce((s, x) => s + x * lg(Math.max(x, 1e-12)), 0) - noise; if (g > .005) gain.push([g, j]);
       }
       gain.sort((a, b) => b[0] - a[0]);
       for (const [, j] of gain.slice(0, wide)) {
-        let cost = 1, hiT = 0, hiF = 0; if (!FZ[j]) for (let a = 0; a < n; a++) { if (has(j, ids[a])) { if (q[a] > hiT) hiT = q[a]; } else if (q[a] > hiF) hiF = q[a]; }
+        let cost = 1, hiT = 0, hiF = 0; if (!FZ[j]) for (let a = 0; a < n; a++) { if (q[a] <= hiT && q[a] <= hiF || isOdd(j, ids[a])) continue; if (has(j, ids[a])) { if (q[a] > hiT) hiT = q[a]; } else if (q[a] > hiF) hiF = q[a]; }
         for (let k = 0; k < 3; k++) {
           const z = P[j][k]; let s = 0, top = 0;
           if (FZ[j]) { const A = FZ[j].A[k]; for (let a = 0; a < n; a++) { const L = A[ids[a]] * q[a]; s += L * lg(L); if (L > top) top = L; } }
-          else { s = T[k] * (e[j] + y[j] * lg(T[k])) + F[k] * (E - e[j] + (1 - y[j]) * lg(F[k])); top = Math.max(T[k] * hiT, F[k] * hiF); }
+          else { s = T[k] * (e[j] + y[j] * lg(T[k])) + F[k] * (E - e[j] - oe[j] + (1 - y[j] - o[j]) * lg(F[k])); top = Math.max(T[k] * hiT, F[k] * hiF); if (o[j]) for (const x of OD[j]) { const a = at[x[0]]; if (a >= 0) { const L = x[k + 1] * q[a]; s += L * lg(L); if (L > top) top = L; } } }
           cost += z * left(lg(z) - s / z, top / z);
         }
         out.push([cost, "ask", j, P[j][0] + P[j][2] / 2]);
       }
       return out.sort((a, b) => a[0] - b[0]);
     }
-    const weigh = (p, j, k) => p.map((x, i) => x * (FZ[j] ? FZ[j].A[k][i] : has(j, i) ? T[k] : F[k]));
+    const weigh = (p, j, k) => { const w = p.map((x, i) => x * (FZ[j] ? FZ[j].A[k][i] : has(j, i) ? T[k] : F[k])); if (OD[j]) for (const x of OD[j]) w[x[0]] = p[x[0]] * x[k + 1]; return w; };
     // the questions that were written to be fun: left out unless asked for, and then taken whenever one is as good as the best, give or take SLACK
     const extra = new Set(questions.flatMap((q, j) => q.plain ? [j] : [])), SLACK = .1, light = o => o[1] === "guess" || !!questions[o[2]].fun;
     // options(), with the best few checked one question further
@@ -92,14 +96,14 @@
     function update(p, kind, k, a) {
       if (kind === "guess") { const q = p.slice(); q[k] = 0; return norm(q); }
       if (a === "?") return p;
-      return norm(p.map((x, i) => { const y = chance(k, i), s = YES[k] ? S0 + S1 * y * (1 - y) : S2; return x * ({y: (1 - s) * y, n: (1 - s) * (1 - y), s: s * y, t: s * (1 - y)})[a]; }));
+      return norm(p.map((x, i) => { const y = chance(k, i), s = YES[k] || isOdd(k, i) ? S0 + S1 * y * (1 - y) : S2; return x * ({y: (1 - s) * y, n: (1 - s) * (1 - y), s: s * y, t: s * (1 - y)})[a]; }));
     }
     // sharpen (T < 1) or flatten (T > 1) a set of probabilities, keeping only the players that pass a test
     const temper = (p, T, ok = () => true) => norm(p.map((x, i) => ok(i) ? x ** (1 / T) : 0));
     const draw = p => { let u = Math.random(), last = 0; for (let i = 0; i < N; i++) if (p[i] > 0) { last = i; if ((u -= p[i]) < 0) return i; } return last; };
     const entropy = p => { let H = 0; for (const x of p) if (x > 0) H -= x * lg(x); return H; };
     // the chance of a yes to every question, for someone who believes p
-    const share = p => { const y = new Float64Array(M); for (let i = 0; i < N; i++) if (p[i] > 0) for (const j of lists[i]) y[j] += p[i]; YES.forEach((Y, j) => { if (Y) for (let i = 0; i < N; i++) y[j] += p[i] * Y[i]; }); return y; };
+    const share = p => { const y = new Float64Array(M); for (let i = 0; i < N; i++) if (p[i] > 0) for (const j of lists[i]) y[j] += p[i]; YES.forEach((Y, j) => { if (Y) for (let i = 0; i < N; i++) y[j] += p[i] * Y[i]; else if (OD[j]) for (const [i, y_] of odd[j]) y[j] += p[i] * y_; }); return y; };
     const size = j => bits[j].reduce((t, v) => { for (; v; v &= v - 1) t++; return t; }, 0);               // how many players it is true of
     const used = players.flatMap((p, i) => p.used ? [i] : []);
     return {players, questions, find, suggest, prior, options, think, update, chance, entropy, temper, draw, used, size, share, unknown};
