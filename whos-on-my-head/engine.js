@@ -17,7 +17,8 @@
     const FZ = YES.map(Y => Y && (() => { const A = [0, 1, 2].map(() => new Float64Array(N)), noise = new Float64Array(N);
       Y.forEach((y, i) => { const a = ans(y, S0 + S1 * y * (1 - y)); a.forEach((x, k) => A[k][i] = x); noise[i] = ent(a); }); return {A, noise}; })());
     // the players a plain question isn't plain for: OD holds [player, yes, no, sort of, noise] by question, mine [question, yes, no, sort of, noise] by player
-    const mine = Array.from({length: N}, () => []), OD = odd.map((m, j) => m && !YES[j] ? [...m].map(([i, y]) => { const a = ans(y, S0 + S1 * y * (1 - y)), h = ent(a); mine[i].push([j, ...a, h]); return [i, ...a, h]; }) : null);
+    const soft = y => Math.min(y, 1 - y) < WRONG + .002 ? S2 : S0 + S1 * y * (1 - y);        // a plain question answered plainly after all
+    const mine = Array.from({length: N}, () => []), OD = odd.map((m, j) => m && !YES[j] ? [...m].map(([i, y]) => { const a = ans(y, soft(y)), h = ent(a); mine[i].push([j, ...a, h]); return [i, ...a, h]; }) : null);
     const isOdd = (j, i) => !!OD[j] && odd[j].has(i);
     const lists = Array.from({length: N}, () => []);                            // the plain questions with a yes, for each player
     bits.forEach((b, j) => { if (!YES[j]) b.forEach((v, c) => { if (v) for (let k = 0; k < 8; k++) if (v >> (7 - k) & 1 && c * 8 + k < N && !isOdd(j, c * 8 + k)) lists[c * 8 + k].push(j); }); });
@@ -96,7 +97,7 @@
     function update(p, kind, k, a) {
       if (kind === "guess") { const q = p.slice(); q[k] = 0; return norm(q); }
       if (a === "?") return p;
-      return norm(p.map((x, i) => { const y = chance(k, i), s = YES[k] || isOdd(k, i) ? S0 + S1 * y * (1 - y) : S2; return x * ({y: (1 - s) * y, n: (1 - s) * (1 - y), s: s * y, t: s * (1 - y)})[a]; }));
+      return norm(p.map((x, i) => { const y = chance(k, i), s = YES[k] ? S0 + S1 * y * (1 - y) : isOdd(k, i) ? soft(y) : S2; return x * ({y: (1 - s) * y, n: (1 - s) * (1 - y), s: s * y, t: s * (1 - y)})[a]; }));
     }
     // sharpen (T < 1) or flatten (T > 1) a set of probabilities, keeping only the players that pass a test
     const temper = (p, T, ok = () => true) => norm(p.map((x, i) => ok(i) ? x ** (1 / T) : 0));
