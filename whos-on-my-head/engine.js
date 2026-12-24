@@ -9,7 +9,9 @@
     const N = players.length, M = questions.length, bits = questions.map(q => bytes(q.yes)), folded = players.map(p => fold(p.name));
     const has = (j, i) => bits[j][i >> 3] >> (7 - (i & 7)) & 1;
     // Most questions have a plain yes or no for every player; the fuzzy ones have their own chance of a yes for each player.
-    const YES = questions.map(q => q.chance ? Float64Array.from(bytes(q.chance), c => c ? Math.min(1 - WRONG, Math.max(WRONG, c / 255)) : .5) : null);
+    const YES = questions.map((q, j) => q.chance ? Float64Array.from(bytes(q.chance), c => c ? Math.min(1 - WRONG, Math.max(WRONG, c / 255)) : .5) : q.some ? Float64Array.from(players, (_, i) => bits[j][i >> 3] >> (7 - (i & 7)) & 1 ? 1 - WRONG : WRONG) : null);
+    // some: chances for a few players that replace the ones above, such as a second country. [player, chance in 255ths, player, ...]
+    questions.forEach((q, j) => { for (let k = 0; q.some && k < q.some.length; k += 2) YES[j][q.some[k]] = Math.min(1 - WRONG, Math.max(WRONG, q.some[k + 1] / 255)); });
     const ans = (y, s) => [(1 - s) * y, (1 - s) * (1 - y), s];                  // yes, no, sort of
     const T = ans(1 - WRONG, S2), F = ans(WRONG, S2), ent = a => -a.reduce((t, x) => t + x * lg(x), 0), PLAIN = ent(T);
     const FZ = YES.map(Y => Y && (() => { const A = [0, 1, 2].map(() => new Float64Array(N)), noise = new Float64Array(N);
