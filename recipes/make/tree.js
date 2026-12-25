@@ -23,7 +23,7 @@
   const COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty-five': 45, sixty: 60, 'a couple of': 2, 'a few': '2–3', 'half an': '½', another: 1, an: 1, a: 1, 'half a': '½', 'a quarter': '¼' };
   const counted = (s) => s.replace(new RegExp('\\b(' + Object.keys(COUNT).sort((a, b) => b.length - a.length).join('|') + ')[ -](?=(?:more |further |heaped )?(?:(?:to|or) \\w+ )?(?:minutes?|mins?|hours?|seconds?|teaspoons?|tablespoons?|tsp|tbsp)\\b)', 'gi'), (m, w) => COUNT[w.toLowerCase()] + ' ');
   // two names for one thing, where one of them is two words
-  const alias = (s) => s.replace(/\b(?:green|spring|salad) onion/gi, 'scallion').replace(/\bbell pepper/gi, 'capsicum').replace(/\b(?:powdered|confectioners'?|icing) sugar/gi, 'icing sugar').replace(/\bheavy(?: whipping)? cream/gi, 'heavy cream');
+  const alias = (s) => s.replace(/\b(?:green|spring|salad) onion/gi, 'scallion').replace(/\bbell pepper/gi, 'capsicum').replace(/\b(red|green|yellow|orange) pepper(?!\w*corn|s? (?:flake|powder|paste|sauce|jelly))/gi, '$1 capsicum').replace(/\b(?:powdered|confectioners'?|icing) sugar/gi, 'icing sugar').replace(/\bheavy(?: whipping)? cream/gi, 'heavy cream');
   const NEAR = [[.125, '⅛'], [.25, '¼'], [1 / 3, '⅓'], [.375, '⅜'], [.5, '½'], [.625, '⅝'], [2 / 3, '⅔'], [.75, '¾'], [.875, '⅞']];
   const decimals = (s) => s.replace(/(?<![\d.,])(\d*)(\.\d+)(?!\d|\s?(?:g|kg|ml|l|oz|cm|inch|lit(?:er|re)s?|grams?|kilos?|ounces?)\b)/gi, (m, n, d) => { const f = NEAR.find((x) => Math.abs(x[0] - d) < .012); return f ? (+n || '') + f[1] : m; });
   const range = (s) => s.replace(/\s?(?:-|–|—|\bto\b|\bor\b)\s?/, '–').trim();
@@ -204,6 +204,7 @@
       }
       const cands = [];
       toks.forEach((t, i) => {
+        if (t.raw === 'peppers' && !ings.some((g) => g.head === 'pepper' && /peppers/i.test(g.name))) t.w = 'capsicum';
         if (/^(oven|bowl|pan|side|stick|clove|head|top|heat|minute|water-bath)$/.test(t.w)) return;
         ings.forEach((g) => {
           if (!g.named.includes(t.w)) return;
