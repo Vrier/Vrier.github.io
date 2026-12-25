@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <link rel="stylesheet" href="../recipes.css">
-<!-- tree.js turns a recipe into a table, in the browser. fetch.py, on the server, reads the page behind a link. -->
+<!-- page.js gets the recipe behind a link, and tree.js turns it into a table. fetch.py does the first on this site's own server, once install.sh has been run there. -->
 <style>
   :root{--paper:oklch(0.986 0.004 95);--ink:oklch(0.245 0.012 260);--ink-soft:oklch(0.44 0.012 260);--rule:oklch(0.885 0.008 260);
     --rule-strong:oklch(0.8 0.01 260);--accent:oklch(0.55 0.15 33);--accent-deep:oklch(0.46 0.14 33);--accent-soft:oklch(0.95 0.03 45);
@@ -91,6 +91,7 @@
   </div>
 </main>
 <script src="tree.js"></script>
+<script src="page.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, T = window.RecipeTree;
@@ -119,9 +120,7 @@
   function fromLink(url) {
     var mine = ++turn, button = $('link').querySelector('button');
     button.disabled = true; $('result').hidden = true; say('Reading the page…');
-    fetch('api?url=' + encodeURIComponent(url)).then(function (r) { return r.json(); })
-      .catch(function () { return { error: 'Links are not working. Paste the recipe instead.' }; })
-      .then(function (d) {
+    window.RecipePage.from(url).then(function (d) {
         if (mine !== turn) return;
         button.disabled = false;
         if (d.error) { say(d.error, true); $('paste').open = true; return; }
