@@ -297,16 +297,23 @@ sections:
     items:
       - when: "2026"
         event: "Meaning in Language Colloquium"
-        title: "Universals of composition and quantificational conservativity"
+        title: "Composition and conservativity"
         kw: [formal-semantics, compositionality, type-theory]
         with: "Fausto Carcassi"
         where: "Heinrich Heine University Düsseldorf"
+        slides: /files/talks/2026-Duesseldorf-Composition-and-Conservativity.pdf
       - when: "2026"
         event: "37th European Summer School in Logic, Language, and Information, Advanced Course"
         title: "The Function of Composition. Composition in dependent type theory"
         kw: [formal-semantics, compositionality, type-theory]
         with: "Fausto Carcassi"
         where: "ESSLLI 2026, Prague"
+        slides:          # one PDF a day; a day with two decks has them joined, in the order they were given
+          Day 1: /files/talks/2026-ESSLLI-Day-1.pdf
+          Day 2: /files/talks/2026-ESSLLI-Day-2.pdf
+          Day 3: /files/talks/2026-ESSLLI-Day-3.pdf
+          Day 4: /files/talks/2026-ESSLLI-Day-4.pdf
+          Day 5: /files/talks/2026-ESSLLI-Day-5.pdf
         cv: false        # homepage only: the CV lists the course under Teaching > Summer Schools
       - when: "2026"
         event: "The Nature and Objects of Thought and Assertion"
@@ -315,15 +322,17 @@ sections:
         where: "The University of Glasgow"
       - when: "2025"
         event: "Fourth International Conference on Formal Approaches to Meaning in Chinese"
-        title: "A Compositional Analysis of Mandarin Chinese Experiential Marker -Guo"
+        title: "The lexical meaning of Mandarin Chinese experiential marker ‘-guò’: A formal analysis"
         kw: [formal-semantics, compositionality]
         with: "Nan Wang and Fausto Carcassi"
         where: "University of Hong Kong"
+        slides: /files/talks/2025-Hong-Kong-Mandarin-Experiential-Guo.pdf
       - when: "2025"
         event: "University of Alberta Philosophy Colloquium Series"
-        title: "Why Propositional Attitude Reports are neither Propositional, Attitudes, nor Reports"
+        title: "Why Propositional Attitude Reports Are Neither Propositional, Attitudinal, Nor Reports"
         kw: [formal-semantics, clausal-embedding, philosophy-of-language]
         where: "University of Alberta"
+        slides: /files/talks/2025-Alberta-Propositional-Attitude-Reports.pdf
       - when: "2025"
         event: "TRISS Seminar Series"
         title: "How (not) to embed a clause: Evidence from semantic puzzles"

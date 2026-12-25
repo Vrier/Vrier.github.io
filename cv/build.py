@@ -88,14 +88,34 @@ def entry(item):
             f'<div class="e-date">{html.escape(dates(item.get("when")))}</div>{notes}</div>')
 
 
+def slide_links(t, root=".."):
+    """The PDFs of a talk's slides: `slides` in cv.yml is one path, or a label and a path for each part.
+
+    A missing file stops the build. A large one has its size beside it."""
+    s = t.get("slides")
+    if not s:
+        return ""
+    out = []
+    for label, path in (s if isinstance(s, dict) else {"Slides": s}).items():
+        f = ROOT / path.lstrip("/")
+        if not f.is_file():
+            sys.exit(f"cv.yml links slides that are not there: {path}")
+        size = f.stat().st_size / 1e6
+        shown = f"{label} ({size:.0f} MB)" if size > 10 else label
+        name = shown if label == "Slides" else f"{shown} slides"
+        out.append(f'<a href="{root}{path}" aria-label="{html.escape(name)}, {html.escape(plain(t["title"]))}, PDF">{html.escape(shown)}</a>')
+    return ("Slides: " if isinstance(s, dict) else "") + " ".join(out)
+
+
 def talks(items):
     """Talks as the old LaTeX CV's cvpub lines: **Event** Year. Title, with co-authors, venue."""
     out = []
     for t in items:
         co = f', with {inline(t["with"])}' if t.get("with") else ""
         at = f', {inline(t["where"])}' if t.get("where") else ""
+        sl = f' <span class="slides">{slide_links(t)}</span>' if t.get("slides") else ""
         out.append(f'<p class="pub"><b>{inline(t["event"])}</b> {html.escape(str(t.get("when", "")))}. '
-                   f'<span class="tt">{inline(t["title"])}</span>{co}{at}</p>')
+                   f'<span class="tt">{inline(t["title"])}</span>{co}{at}{sl}</p>')
     return '<div class="pubs">' + "".join(out) + "</div>"
 
 
@@ -222,6 +242,8 @@ footer{margin-top:40px;border-top:1px solid #e3e3e3;padding-block:22px}
   ul.contact li+li::before{content:none}
   ul.contact li{margin:0 .6em}
 }
+.slides{font-family:var(--mono);font-size:.78rem;white-space:nowrap;}
+@media print{.slides{display:none;}}
 @media print{
   :root{--datecol:1.75cm}
   body{font-size:10pt;line-height:1.26}
@@ -387,9 +409,10 @@ def home_talks(items):
     rows = []
     for t in items:
         co = f'<span class="co">with {inline(t["with"], ".")}</span>' if t.get("with") else ""
+        sl = f'<span class="slides">{slide_links(t, ".")}</span>' if t.get("slides") else ""
         rows.append(f'        <div class="talk"{kw_attr(t.get("kw"))}><div class="yr">{html.escape(str(t.get("when", "")))}</div>'
                     f'<div class="tt"><span class="ev">{inline(t["event"], ".")}</span>'
-                    f'<em>{inline(t["title"], ".")}</em>{co}</div>'
+                    f'<em>{inline(t["title"], ".")}</em>{co}{sl}</div>'
                     f'<div class="vn">{inline(t.get("where", ""), ".")}</div></div>')
     return "\n".join(rows) + "\n"
 
