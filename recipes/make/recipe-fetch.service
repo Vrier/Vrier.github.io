@@ -1,0 +1,30 @@
+# Runs fetch.py for www.tstephen.com/recipes/make/. Put in place by install.sh.
+# After a change to fetch.py is live:  systemctl restart recipe-fetch
+[Unit]
+Description=Recipe tables: reads the page behind a link
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /srv/www/recipes/make/fetch.py
+Restart=always
+RestartSec=3
+# It opens pages that strangers choose, so it runs as a user of its own that can write
+# nowhere, sees no home folders or COMPOSE data, and reaches no private network.
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/srv/compose-data -/srv/papers -/etc/caddy
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+SystemCallFilter=@system-service
+IPAddressDeny=link-local 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10
+MemoryMax=200M
+TasksMax=40
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a recipe table. Thomas Stephen</title>
+<meta name="description" content="Give a link to a recipe and get it back as a table, with each step spanning the ingredients it applies to.">
+<link rel="canonical" href="https://www.tstephen.com/recipes/make/">
+<link rel="icon" type="image/png" href="../../images/favicon.png">
+<link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../recipes.css">
+<!-- tree.js turns a recipe into a table, in the browser. fetch.py, on the server, reads the page behind a link. -->
+<style>
+  :root{--paper:oklch(0.986 0.004 95);--ink:oklch(0.245 0.012 260);--ink-soft:oklch(0.44 0.012 260);--rule:oklch(0.885 0.008 260);
+    --rule-strong:oklch(0.8 0.01 260);--accent:oklch(0.55 0.15 33);--accent-deep:oklch(0.46 0.14 33);--accent-soft:oklch(0.95 0.03 45);
+    --sans:"Space Grotesk",system-ui,sans-serif;--serif:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;}
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.08rem;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:820px;margin:0 auto;padding-inline:clamp(20px,5vw,48px);}
+  header{border-bottom:1px solid var(--rule);}
+  header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;min-height:64px;padding-block:10px;}
+  header a{text-decoration:none;color:var(--ink);}
+  header b{font-family:var(--sans);font-weight:600;font-size:1.02rem;letter-spacing:-0.01em;}
+  header .back{font-family:var(--mono);font-size:0.78rem;color:var(--ink-soft);padding:6px 0;}
+  main{padding-block:clamp(36px,6vw,64px) 72px;}
+  h1{font-family:var(--sans);font-weight:600;font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-0.025em;line-height:1.1;margin:0 0 24px;}
+  label{display:block;font-family:var(--sans);font-weight:500;font-size:1rem;margin:0 0 6px;}
+  .row{display:flex;gap:8px;}
+  input,textarea{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1px solid var(--rule-strong);border-radius:0;padding:11px 12px;}
+  textarea{display:block;font-family:var(--mono);font-size:16px;line-height:1.5;resize:vertical;}
+  button{font-family:var(--sans);font-weight:500;font-size:1rem;white-space:nowrap;padding:11px 18px;border:1px solid var(--accent-deep);border-radius:0;background:var(--accent-deep);color:#fff;cursor:pointer;}
+  button:hover{background:var(--accent);}
+  button[disabled]{opacity:.6;cursor:progress;}
+  button.plain{background:none;color:var(--ink);border-color:var(--rule-strong);font-size:0.94rem;padding:9px 14px;}
+  button.plain:hover{background:var(--accent-soft);border-color:var(--accent);}
+  summary{cursor:pointer;color:var(--accent-deep);padding:8px 0;width:fit-content;}
+  details{margin-top:8px;}
+  details button{margin-top:10px;}
+  .say{margin:18px 0 0;}
+  .say.bad{border-left:3px solid var(--accent);padding-left:12px;}
+  #result{margin-top:36px;}
+  .scroll{overflow-x:auto;}
+  .scroll table{min-width:calc(11rem + var(--cols,1)*4.4rem);}
+  .rec-card th b.wrap-qty{white-space:normal;}
+  .note{margin:14px 0 0;font-size:1rem;}
+  .src{margin:8px 0 0;font-family:var(--mono);font-size:0.78rem;}
+  .src a{color:var(--accent-deep);text-underline-offset:2px;text-decoration-color:var(--rule-strong);}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  #editor{margin-top:22px;}
+  #editor p{margin:0 0 10px;font-size:1rem;color:var(--ink-soft);}
+  #editor textarea{white-space:pre;overflow-x:auto;}
+  code{font-family:var(--mono);font-size:0.88em;}
+  :focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px;}
+  @media (min-width:1000px){.wide{width:min(1180px,100vw - 80px);margin-left:50%;transform:translateX(-50%);}}
+  @media (max-width:680px){.scroll table{min-width:calc(9rem + var(--cols,1)*2.55rem);}.scroll th{width:9rem;}}
+  @media (max-width:460px){.row{flex-direction:column;}}
+  @media print{header,h1,form,details,.tools,#editor,.src,.say{display:none !important;}main{padding:0;}#result{margin:0;}.wrap{max-width:none;padding:0;}.wide{width:auto;margin:0;transform:none;}.scroll{overflow:visible;}.scroll table{min-width:0;}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../../"><b>Thomas Stephen</b></a><a class="back" href="../">← Recipe tables</a></div></header>
+<main>
+  <div class="wrap">
+    <h1>Make a recipe table</h1>
+    <form id="link">
+      <label for="url">Recipe link</label>
+      <div class="row"><input id="url" name="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://" required><button>Make table</button></div>
+    </form>
+    <details id="paste">
+      <summary>Paste instead</summary>
+      <form id="text">
+        <label for="pasted">Recipe</label>
+        <textarea id="pasted" rows="10" required placeholder="Tomato soup&#10;Ingredients&#10;2 tbsp olive oil&#10;1 onion, chopped&#10;800 g tinned tomatoes&#10;Method&#10;Heat the oil and soften the onion for 10 minutes.&#10;Add the tomatoes and simmer for 20 minutes."></textarea>
+        <button>Make table</button>
+      </form>
+    </details>
+    <p class="say" id="say" role="status" hidden></p>
+    <section id="result" hidden>
+      <article class="rec-card" id="card"><h2 class="rec-title"></h2><p class="rec-meta"><b></b><span></span></p><div class="scroll" tabindex="0" role="region" aria-label="Recipe table"></div></article>
+      <p class="note" id="missed" hidden></p>
+      <p class="src" id="src" hidden><a target="_blank" rel="noopener">Original recipe ↗</a></p>
+      <div class="tools"><button class="plain" id="edit" aria-expanded="false" aria-controls="editor">Edit</button><button class="plain" id="print">Print</button></div>
+      <div id="editor" hidden>
+        <p id="key"><code>*</code> on the heat &nbsp; <code>-</code> off it &nbsp; <code>|</code> time or amount</p>
+        <textarea id="outline" aria-label="Steps and ingredients" aria-describedby="key" rows="18" spellcheck="false"></textarea>
+        <p class="say bad" id="wrong" role="status" hidden></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="tree.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, T = window.RecipeTree;
+  var card = $('card'), scroll = card.querySelector('.scroll'), turn = 0;
+
+  function say(text, bad) { $('say').textContent = text; $('say').className = 'say' + (bad ? ' bad' : ''); $('say').hidden = !text; }
+  function draw(tree) {
+    var cols = T.depth(tree);
+    scroll.innerHTML = T.table(tree); scroll.style.setProperty('--cols', cols); $('result').classList.toggle('wide', cols > 6);
+  }
+  function show(recipe) {
+    var got = T.read(recipe);
+    if (!got.tree) { $('result').hidden = true; say(recipe.ingredients.length && recipe.steps.length ? 'No steps found. English recipes only.' : 'Needs ingredients and a method.', true); return; }
+    say('');
+    card.querySelector('h2').textContent = recipe.name || 'Recipe';
+    card.querySelector('.rec-meta b').textContent = recipe.serves; card.querySelector('.rec-meta span').textContent = recipe.time;
+    draw(got.tree); $('outline').value = T.toText(got.tree); $('wrong').hidden = true;
+    var notes = [];
+    if (got.guessed) notes.push('Check the last step.');
+    if (got.missed.length) notes.push('Not in the method: ' + got.missed.join('; ') + '.');
+    $('missed').hidden = !notes.length; $('missed').textContent = notes.join(' ');
+    $('src').hidden = !recipe.source; if (recipe.source) $('src').firstElementChild.href = recipe.source;
+    document.title = (recipe.name || 'Make a recipe table') + '. Thomas Stephen';
+    $('result').hidden = false; $('result').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function fromLink(url) {
+    var mine = ++turn, button = $('link').querySelector('button');
+    button.disabled = true; $('result').hidden = true; say('Reading the page…');
+    fetch('api?url=' + encodeURIComponent(url)).then(function (r) { return r.json(); })
+      .catch(function () { return { error: 'Links are not working. Paste the recipe instead.' }; })
+      .then(function (d) {
+        if (mine !== turn) return;
+        button.disabled = false;
+        if (d.error) { say(d.error, true); $('paste').open = true; return; }
+        history.replaceState(null, '', '?url=' + encodeURIComponent(url)); show(d);
+      });
+  }
+  $('link').addEventListener('submit', function (e) { e.preventDefault(); fromLink($('url').value.trim()); });
+  $('text').addEventListener('submit', function (e) { e.preventDefault(); turn++; $('link').querySelector('button').disabled = false; history.replaceState(null, '', location.pathname); show(T.paste($('pasted').value)); });
+  $('edit').addEventListener('click', function () { var on = $('editor').hidden; $('editor').hidden = !on; this.setAttribute('aria-expanded', on); });
+  $('print').addEventListener('click', function () { window.print(); });
+  $('outline').addEventListener('input', function () {
+    try { draw(T.fromText(this.value)); $('wrong').hidden = true; } catch (e) { $('wrong').textContent = e.message; $('wrong').hidden = false; }
+  });
+  var given = new URLSearchParams(location.search).get('url');
+  if (given) { $('url').value = given; fromLink(given); }
+})();
+</script>
+</body>
+</html>

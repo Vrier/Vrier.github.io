@@ -219,6 +219,7 @@ def page():
     <h1>Recipe tables</h1>
     <p class="intro">{INTRO}</p>
     <p class="intro">Coarse salt means kosher or flaky salt. With fine table salt, start with half and season to taste.</p>
+    <p class="intro"><a href="make/">Make your own →</a></p>
     <nav class="jump" aria-label="Recipes">
 {jump}
     </nav>
