@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.tstephen.com/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.tstephen.com/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.tstephen.com/cv/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.tstephen.com/files/Thomas-Stephen-CV.pdf</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.tstephen.com/files/TSPhD.pdf</loc></url>
@@ -14,4 +14,5 @@
   <url><loc>https://www.tstephen.com/tests/semantics/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.tstephen.com/tests/syntax/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.tstephen.com/tests/pragmatics/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.tstephen.com/recipes/</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>

@@ -1,0 +1,30 @@
+/* Recipe tables: used by the homepage's Miscellaneous section and by /recipes/.
+   The cards borrow the look of the linguistic tests posters, in brick. */
+@font-face{font-family:"WebCM Serif";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/webcm-serif-10-book.woff2) format("woff2");}
+@font-face{font-family:"WebCM Serif";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/webcm-serif-10-bold.woff2) format("woff2");}
+@font-face{font-family:"WebCM Serif";font-weight:400;font-style:italic;font-display:swap;src:url(../fonts/webcm-serif-10-bookitalic.woff2) format("woff2");}
+.rec-card{--r-ink:#2a1710;--r-brick:#a2381d;--r-shade:#f3cdb9;--r-line:#8c6a58;
+  background:#fbf3e8;color:var(--r-ink);border:1px solid var(--rule);padding:24px 26px 26px;font-family:"WebCM Serif","Latin Modern Roman",Georgia,serif;line-height:1.25;}
+.rec-card .rec-title{font-family:inherit;font-size:2rem;font-weight:700;line-height:1.15;letter-spacing:0;text-align:center;color:var(--r-brick);margin:0;padding:3px 0 7px;border-top:5px solid var(--r-brick);border-bottom:2px solid var(--r-ink);}
+.rec-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;margin:9px 0 7px;font-size:1rem;}
+.rec-meta span{margin-left:auto;font-size:0.92rem;color:#6e564b;}
+.rec-card table{width:100%;border-collapse:collapse;border:3px solid var(--r-ink);font-size:0.97rem;line-height:1.2;}
+.rec-card th,.rec-card td{border:2px solid var(--r-line);padding:6px 8px;}
+.rec-card th{width:42%;text-align:left;font-weight:400;}
+.rec-card th b{white-space:nowrap;}
+.rec-card td{text-align:center;font-weight:700;}
+.rec-card td i{display:block;font-weight:400;}
+.rec-card .nb{white-space:nowrap;}
+.rec-card .hot{background:var(--r-shade);color:#8a2c14;}
+@media (max-width:680px){
+  .rec-card{padding:14px 12px 16px;}
+  .rec-card .rec-title{font-size:1.7rem;}
+  .rec-meta{font-size:0.95rem;}
+  .rec-card table{font-size:0.9rem;}
+  .rec-card th,.rec-card td{padding:5px;}
+  .rec-card th{width:46%;height:37px;}
+  .rec-card td.tall{padding:6px 2px;}
+  .rec-card td.tall div{writing-mode:vertical-rl;transform:rotate(180deg);margin:auto;white-space:nowrap;}
+}
+@media print{.rec-card{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+@media (max-width:360px){.rec-card{padding-inline:8px;}.rec-card table{font-size:0.8rem;}.rec-card th,.rec-card td{padding:4px 3px;}.rec-card th{width:42%;}}
