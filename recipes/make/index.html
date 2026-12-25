@@ -111,7 +111,7 @@
     draw(got.tree); $('outline').value = T.toText(got.tree); $('wrong').hidden = true;
     var notes = [];
     if (got.guessed) notes.push('Check the last step.');
-    if (got.missed.length) notes.push('Not in the method: ' + got.missed.join('; ') + '.');
+    if (got.missed.length) notes.push('Not placed: ' + got.missed.join('; ') + '.');
     $('missed').hidden = !notes.length; $('missed').textContent = notes.join(' ');
     $('src').hidden = !recipe.source; if (recipe.source) $('src').firstElementChild.href = recipe.source;
     document.title = (recipe.name || 'Make a recipe table') + '. Thomas Stephen';

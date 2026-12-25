@@ -67,6 +67,8 @@
     let s = decimals(tidy(line).replace(/(\d)\.0+(?!\d)/g, '$1').replace(/^(\d+) ?- (?=\D)/, '$1 ').replace(/^([\d½¼¾⅓⅔⅛.\s–-]+) ?[cC]\. /, '$1 cups ').replace(/^(1|[½¼¾⅓⅔⅛]) +cups /, '$1 cup ')).replace(/^[^\wà-ÿ½¼¾⅓⅔⅛⅜⅝⅞(&]+/i, '').replace(/^optional:? /i, '').replace(/\(\s*[$£€][^)]*\)/g, '').replace(/\*+/g, '').trim();
     // "100g/3½oz": the metric one
     s = s.replace(new RegExp('^(' + RANGE + ')\\s?(g|kg|ml|l|litres?)\\s?/\\s?' + RANGE + '\\s?(?:fl\\s?oz|oz|lbs?|pints?|pt|in)(?:\\s' + RANGE + '\\s?(?:fl\\s?oz|oz))?\\b', 'i'), '$1$2');
+    // "1/2 cup / 125 ml": the metric one again
+    s = s.replace(new RegExp('^' + RANGE + '\\s?(?:' + ANYUNIT + ')\\s?/\\s?(' + RANGE + '\\s?(?:g|kg|ml|l)\\b)', 'i'), '$1').replace(/\b([a-z]{3,}) \1\b/gi, '$1');
     let qty = '', m;
     const optional = /\boptional\b/i.test(s), divided = /\bdivided\b|\bplus (?:more|extra)\b/i.test(s), toTaste = /\bto taste\b/i.test(s), maybe = /^[^\w]*optional\b/i.test(line);
     if ((m = s.match(new RegExp('^(?:about |approx\\.? |around )?(' + RANGE + ')(?:\\s?(?:x|×)\\s?(' + NUM + ')\\s?(g|ml|kg|oz)(?= )( (?:cans?|tins?|jars?|packs?|packets?|blocks?|bags?|boxes))?)?(?=$|[^\\d])', 'i')))) {
@@ -83,7 +85,7 @@
       if (/^(plus|\+) /i.test(s) && (m = s.match(new RegExp('^(?:plus|\\+) (' + RANGE + ') (' + ANYUNIT + ')\\b', 'i')))) { qty += ' + ' + range(m[1]) + ' ' + unitOf(m[2]); s = s.slice(m[0].length).trim(); }
     } else if ((m = s.match(/^an? ((?:small |large |big |good |generous )?(?:pinch|handful|dash|splash|drizzle|knob|bunch|few|couple|sprig|squeeze)(?: (?:of )?(?:sprigs?|leaves|drops))?)\b/i))) { qty = 'a ' + m[1].toLowerCase(); s = s.slice(m[0].length); }
     else if ((m = s.match(/^(pinch|handful|dash|splash|drizzle|knob)\b/i))) { qty = 'a ' + m[1].toLowerCase(); s = s.slice(m[0].length); }
-    s = s.replace(/^\s*(?:\([^)]*\)\s*)*(?:of\s+)?/i, ''); if (qty) s = s.replace(/^an? /i, '');
+    s = s.replace(/^\s*(?:\([^)]*\)\s*)*(?:of\s+)?/i, ''); if (qty) { s = s.replace(/^an? /i, ''); if (/^each /i.test(s)) { s = s.slice(5); qty += ' each'; } }
     s = s.replace(/\([^()]*\)/g, ' ').replace(/[()].*$/, '').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
     let [head, ...rest] = s.split(/\s*[,;]\s*|\s+[-–—]\s+/);
     head = head.replace(/\b(?:to taste|optional|divided|as needed|(?:plus|and) (?:more|extra)\b.*|such as .*|at room temperature|for (?:the |deep |shallow )?(?:garnish|serving|dusting|greasing|frying|brushing|rolling|drizzling|decorat)\w*.*|to (?:serve|garnish|decorate|finish))\b.*$/i, '').trim();
@@ -268,7 +270,7 @@
       const kindOnly = /\b(?:dry|wet) (?:ingredients|mix)/i;
       found.forEach((f) => {
         const before = seenText.slice(Math.max(0, f.at - 40), f.at), after = seenText.slice(f.end || f.at, (f.end || f.at) + 22);
-        const mixture = /^\s*(?:and \w+ )?(?:mixture|mix|sauce|dough|batter|paste|filling)\b/i.test(after);
+        const mixture = /^\s*(?:(?:and \w+ )?(?:mixture|mix)|sauce|dough|batter|paste|filling)\b/i.test(after);
         const q = before.match(new RegExp('(' + RANGE + '\\s?(?:' + ANYUNIT + ')?)\\s+(?:of )?(?:the )?(?:\\w+ )?$', 'i')) || before.match(/\b(half|a third|a quarter|most|a little|some|a pinch|a handful|a splash|a drizzle)(?: of)?(?: the| your)?\s+(?:\w+ )?$/i);
         const rest = /\b(?:remaining|rest of(?: the)?|reserved|other half of(?: the)?|leftover)\s+(?:\w+ )?$/i.test(before);
         let part = q ? q[1].trim() : '';
@@ -363,7 +365,9 @@
         section = title.toLowerCase();
         force = !/\b(?:assembl|serv|finish|bake|cook|combine|method|instruction|direction|together|note|tip|step|final|simmer|roast|fry)/i.test(section);
       }
-      sentences(text).forEach((s) => {
+      sentences(text).forEach((s, k, whole) => {
+        // another way to do the same thing, and a step's own heading
+        if (/^(?:or|alternatively)\b/i.test(s) || k === 0 && whole.length > 1 && /^(?:finish|assemble|start) the [\w ]{3,20}[.!]$/i.test(s)) return;
         if (/^(?:note|tip|n\.b|nb|storage|leftover|optional|variation|make ahead|can be made|this|these|you|if you|store|keep)\b/i.test(s) && !/\bif you\b.*\b(add|stir)\b/i.test(s)) return;
         clauses(s).forEach((c, i, all) => clause(c, i === 0, all.length > 1 ? (i && /^(?:un)?cover$/.test(all[i - 1].verb) ? all[i - 1].body : '') + c.lead + c.body : s));
       });
