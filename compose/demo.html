@@ -134,6 +134,7 @@ button.node-box { cursor: pointer; font: inherit; }
 .node-box .node-word { font-size: 16px; font-weight: 600; white-space: nowrap; }
 .node-leaf .node-box { background: var(--panel-2); }
 button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+button.node-box.available::before { content: ''; position: absolute; inset: var(--hit, 0px); }
 /* a node ready to compose: the app's steady emphasis, with a ring that ripples
    three times when the node becomes ready */
 .node-box.available {
@@ -503,7 +504,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   var meanings = {}, solved = {}, solvedFlag = {}, played = {};
   var sel = null, chosen = null, val = '', fb = null, rejected = {}, hint = null;
   var listFrom = null;
-  var showTC = false, whole = false, tipped = false;
+  var showTC = false, whole = true, tipped = false;
   var hover = null, pin = null;                 // what is pointed at: { node, step } or { tok }
   var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
@@ -663,7 +664,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     solution = F.solveTree(root, SET);
     meanings = solved[i] || (solved[i] = {});
     sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null;
-    hover = null; pin = null; whole = false; M = null;
+    hover = null; pin = null; whole = true; M = null;
     $zoom.innerHTML = '';
     layout = layoutTree(root, sizes(root));
     settle();
@@ -769,10 +770,9 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     fit(false);
   }
 
-  /* The whole tree where it can be read at that size. Where it cannot (a deep
-     tree, a tall dock, a phone), the tree keeps a size that can be read and the
-     node in hand is brought into view with its daughters, close up on a phone;
-     the rest is a scroll away, and a button shows the whole tree. */
+  /* The whole tree is what is shown, however small. Close up (the button, and
+     Autoplay while it runs) the tree keeps a size that can be read and the node
+     in hand is brought into view with its daughters. */
   var ZMAX = 1.3, ZREAD = 0.74, ZWIDE = 0.7;
   function boxOf(nodes) {
     var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -792,13 +792,14 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     $whole.hidden = !tight;
     $whole.textContent = whole ? 'Close up' : 'Whole tree';
     $whole.setAttribute('aria-pressed', whole ? 'true' : 'false');
-    var z = Math.max(zAll, 0.28), box = null;
+    var z = Math.max(zAll, 0.16), box = null;
     if (tight && !whole) {
       var n = sel ? sel.node : firstAvailable() || root;
       box = boxOf([n].concat(n.children || []));
       z = narrow ? Math.min(1, Math.max(0.62, Math.min(cw / box.w, ch / box.h))) : ZWIDE;
     }
     $zoom.style.transform = 'scale(' + z + ')';
+    $zoom.style.setProperty('--hit', -Math.min(45, Math.max(0, 11 / z - 14)) + 'px');      // a small node takes a press from around it
     $sizer.style.width = Math.ceil(layout.width * z) + 'px';
     $sizer.style.height = Math.ceil(layout.height * z) + 'px';
     var to = box ? { left: Math.round((box.x + box.w / 2) * z + 8 - $canvas.clientWidth / 2), top: Math.round((box.y + box.h / 2) * z + 8 - $canvas.clientHeight / 2) } : { left: 0, top: 0 };
@@ -836,7 +837,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   /* ---- interaction -------------------------------------------------------- */
   function pickNode(node) {
     var m = getMeaning(node);
-    pin = null; whole = false;
+    pin = null;
     if (m) { sel = { node: node, mode: 'view', m: m }; chosen = null; fb = null; rejected = {}; renderAll(); return; }
     if (!isAvailable(node)) { fb = { kind: 'info', msg: 'Work from the words up. A node lights up once its daughters have meanings.' }; renderDock(); return; }
     sel = { node: node, mode: 'compose' }; chosen = null; val = ''; fb = null; rejected = {}; hint = null;
@@ -935,7 +936,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     solved[idx] = meanings = {};
     delete solvedFlag[idx]; delete played[idx];
     settle();
-    sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null; pin = null; hover = null; whole = false;
+    sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null; pin = null; hover = null; whole = true;
     renderAll(); renderHead();
   }
 
@@ -987,7 +988,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       tipped = tipped || !was;
       $dock.appendChild(el('div', 'feedback good fade-in',
         '<span class="fi" aria-hidden="true">✓</span><div>' + (was ? 'Played through. The root gives the truth conditions.' : 'Derivation complete. The root gives the truth conditions.') +
-        '<span class="note">' + esc(EXERCISES[idx].note) + (tip ? ' ' + tip : '') + (last ? ' The library goes on to plurals, events, modals and attitudes.' : '') + '</span></div>'));
+        (was ? '' : '<span class="note">' + esc(EXERCISES[idx].note) + (tip ? ' ' + tip : '') + (last ? ' The library goes on to plurals, events, modals and attitudes.' : '') + '</span>') + '</div>'));
       if (was) row.appendChild(primary('Solve it yourself', resetAll));
       if (!last) row.appendChild((was ? ghost : primary)('Next sentence →', function () { loadExercise(idx + 1); }));
       else {
@@ -1181,6 +1182,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     showList(false);
     if (allDone()) { var had = solvedFlag[idx]; resetAll(); if (had) solvedFlag[idx] = had; }    // a sentence solved before stays solved
     sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null; pin = null;
+    whole = false;                             // close up while it plays, on the node being worked
     auto.on = true; auto.step = 0; played[idx] = true;
     $dock.setAttribute('aria-live', 'off');
     playButton(); renderAll(); renderHead();
@@ -1193,7 +1195,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   }
   function playNode() {
     var node = nextNode();
-    if (!node) { stopAuto(); renderAll(); return; }
+    if (!node) { stopAuto(); whole = true; renderAll(); fit(false); return; }      // played through: back to the whole tree
     auto.step++;
     pickNode(node);
     later(1000, function () {
@@ -1235,7 +1237,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     $whole = document.getElementById('d-whole');
     $play = document.getElementById('d-play');
     playButton();
-    $play.addEventListener('click', function () { if (auto.on) stopAuto(); else startAuto(); });
+    $play.addEventListener('click', function () { if (auto.on) { stopAuto(); whole = true; fit(false); } else startAuto(); });
     document.getElementById('d-tc').addEventListener('click', function () { showTC = !showTC; renderHead(); });
     document.getElementById('d-reset').addEventListener('click', resetAll);
     $whole.addEventListener('click', function () { whole = !whole; fit(false); });
