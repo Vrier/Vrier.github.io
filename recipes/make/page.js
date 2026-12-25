@@ -71,7 +71,7 @@
   const own = (url) => fetch('api?url=' + encodeURIComponent(url)).then((r) => r.json());
   function jina(url) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000);
-    return fetch('https://r.jina.ai/', { method: 'POST', body: new URLSearchParams({ url, respondWith: 'html', engine: 'browser' }), credentials: 'omit', signal: stop.signal })
+    return fetch('https://r.jina.ai/' + url, { headers: { 'X-Respond-With': 'html', 'X-Engine': 'browser' }, credentials: 'omit', signal: stop.signal })
       .then((r) => r.text().then((t) => {
         if (r.status === 429) return { error: 'Too many at once. Try again in a minute.' };
         return read(t) || { error: /Just a moment|challenges\.cloudflare\.com|captcha-delivery|Access Denied/i.test(t.slice(0, 20000)) || r.status === 451 || r.status === 403 ? 'That site blocks this. Paste the recipe instead.' : r.ok ? 'No recipe found there. Paste it instead.' : 'That page did not load (' + r.status + '). Paste the recipe instead.' };
