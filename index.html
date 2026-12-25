@@ -142,6 +142,7 @@
   @media (min-width: 620px){ /* four cards: two by two */
     .projects{grid-template-columns:repeat(2,1fr);}
     .proj:last-child:nth-child(odd){grid-column:1 / -1;}
+    .proj:last-child:nth-child(odd) p{max-width:74ch;}
   }
   .proj{background:var(--paper);padding:28px 26px;display:flex;flex-direction:column;min-height:230px;transition:background .2s;}
   .proj:hover{background:var(--paper-2);}
@@ -621,6 +622,12 @@
           <div class="stat">Presupposition · Normative language · Dogwhistles · Common ground</div>
         </div>
 
+        <div class="proj" data-kw="formal-semantics grammar-cognition philosophy-of-language">
+          <div class="pn">→ 05</div>
+          <h3>Language models and linguistics</h3>
+          <p>Large language models as an object of study for linguistics, and as a source of evidence for it. What models represent about meaning, tested with methods from interpretability. How their judgements compare with those of speakers, and what that can tell us about linguistic theory.</p>
+          <div class="stat">Language models · Linguistic judgements · Interpretability · Philosophy of linguistics</div>
+        </div>
       </div>
     </div>
   </section>
