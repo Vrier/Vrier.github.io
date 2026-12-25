@@ -36,8 +36,9 @@ input:not([type=checkbox],[type=range]){width:100%;border:2px solid var(--fill);
 #tifo g{animation:wave 8s ease-in-out infinite}#tifo .fan{--lift:-5px}#stand.still g{animation:none}
 @keyframes wave{0%,16%,100%{transform:none}7%{transform:translateY(var(--lift,-3px))}}
 @media(min-width:600px){#stand{border-radius:0 0 6px 6px}}
+#stand.slim{margin-bottom:8px}
 </style>
-<button type="button" id="stand" title="Stop or start the wave"><svg id="tifo" viewBox="0 -3 370 127" role="img" aria-label="Fans holding up cards"></svg></button>
+<button type="button" id="stand" title="Stop or start the wave"><svg id="tifo" viewBox="120 -3 370 127" role="img" aria-label="Fans holding up cards"></svg></button>
 <style>
 header{display:flex;align-items:center;gap:10px}header h1{flex:1}header.on h1{font-size:27px}#fresh{flex:none;white-space:nowrap}#cog{flex:none;width:48px;padding:0;border:0;display:grid;place-items:center;margin-right:-10px}#cog svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2}
 #home{display:grid;gap:12px;margin-top:20px}#home button{text-align:start;padding:16px 18px;font-size:22px;line-height:1.2}#home small,label small{display:block;font-weight:400;font-size:15px;line-height:1.4;margin-top:3px}
@@ -65,6 +66,7 @@ dialog .main{width:100%;margin-top:18px}
   <button type="button" class="main" id="set-done">Done</button>
 </dialog>
 <div id="home">
+  <button type="button" class="main" id="resume" hidden></button>
   <button class="main" data-mode="play" disabled>Play against it<small>You each have a footballer on your head. The first to name theirs wins.</small></button>
   <button data-mode="help" disabled>Play using it<small>You're in a real game, and it tells you what to ask.</small></button>
   <button data-mode="watch" disabled>Watch it play<small>Name the footballers yourself or have them picked at random, and see how it gets there.</small></button>
@@ -87,13 +89,14 @@ dialog .main{width:100%;margin-top:18px}
 #credit{font-size:14px;margin:36px 0 0}
 .foot{display:flex;flex-wrap:wrap;gap:4px 22px}
 #others{list-style:none;margin:4px 0 0;padding:0}#others button{width:100%;text-align:start;display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-weight:600}#others span:last-child{flex:none}
-#hits{margin:8px 0 4px;background:var(--card);border-radius:5px;overflow:hidden}#hits button{display:block;width:100%;text-align:start;font-weight:600;border:0;border-radius:0;border-bottom:1px solid var(--bar);padding:11px 14px}#hits button:last-child{border-bottom:0}#hits [data-all]{text-decoration:underline;padding-top:0}#hits p{margin:0;padding:12px 14px}#seen{margin:10px 0 0}#top{align-items:baseline}#top .link{padding:0;min-height:44px}#top p{margin:0;line-height:44px}#hint{margin:2px 0 10px}
+#hits{margin:8px 0 4px;background:var(--card);border-radius:5px;overflow:hidden}#hits button{display:block;width:100%;text-align:start;font-weight:600;border:0;border-radius:0;border-bottom:1px solid var(--bar);padding:11px 14px}#hits button:last-child{border-bottom:0}#hits [data-all]{text-decoration:underline;padding-top:0}#hits p{margin:0;padding:12px 14px}#seen{margin:10px 0 0}#top{align-items:baseline}#top .link{padding:0;min-height:44px}#top p{margin:0;line-height:44px}#hint{margin:4px 0 10px;font-size:15px}#hint b{display:block;font:800 34px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif}
 .likely{display:grid;gap:5px}.likely div{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:6px;overflow:hidden;isolation:isolate}.likely i{position:absolute;inset:0 auto 0 0;background:var(--bar);z-index:-1;border-radius:6px}
 #tip-ask{width:100%;text-align:start}#tip-ask:disabled{opacity:1;border-color:var(--bar);cursor:default}#tip-odds{font-size:15px;margin:6px 0 0}#tip h2{margin-top:20px}
 .log{margin:0;padding:0;list-style:none}.log li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--bar)}.log b{flex:none;align-self:center;font-size:15px;line-height:1.2;padding:4px 10px;border:2px solid var(--fill);border-radius:4px;max-width:45%}.log b.y{background:var(--fill);color:var(--on)}
 #sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.side{border:2px solid var(--bar);border-radius:6px;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;transition:background .25s,color .25s}.side p{margin:0;line-height:1.25}.side p:first-child{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.side .n{font-size:15px;margin-top:auto}
+#sides.slim{grid-template-columns:auto 1fr;gap:8px;margin:6px 0 12px}.slim .side{flex-direction:row;align-items:center;padding:5px 5px 5px 10px}.slim .side span,.slim .n{display:none}.slim .held{flex:1;font-size:18px;line-height:1.05;padding:4px 8px;min-height:36px;min-width:36px;transform:none!important;box-shadow:none}.slim .held.un{font-size:24px}
 .side.now{background:var(--fill);border-color:var(--fill);color:var(--on)}.held{background:var(--card);color:var(--ink);font:800 21px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;padding:12px 8px;min-height:62px;display:grid;place-items:center;text-align:center;border-radius:3px;transform:rotate(-1.6deg);box-shadow:2px 3px 0 #0003;overflow-wrap:anywhere}#side-it .held{transform:rotate(1.4deg)}.held.un{font-size:34px}
-#composer{margin-top:18px}#composer .q{font-size:28px;margin:0 0 12px}#groups{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}@media(min-width:620px){#groups{grid-template-columns:repeat(6,1fr)}}#groups button{min-height:44px;padding:6px 7px;font-size:16px;font-weight:600}#groups [aria-pressed=true]{background:var(--fill);color:var(--on)}#subs{display:flex;flex-wrap:wrap;column-gap:16px;min-height:44px;margin:4px 0 8px}#subs button{min-height:44px;padding:0;border:0;border-radius:0;background:none;font-size:16px;font-weight:400}#subs span{display:block;padding:3px 0;border-bottom:3px solid transparent}#subs [aria-pressed=true]{font-weight:700}#subs [aria-pressed=true] span{border-color:var(--fill)}#more{margin:0}
+#composer{margin-top:14px}#composer.typing{min-height:100dvh}#composer .q{font-size:24px;margin:0 0 10px}#yours{scroll-margin-top:8px}#groups{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}@media(min-width:620px){#groups{grid-template-columns:repeat(6,1fr)}}#groups button{min-height:44px;padding:6px 7px;font-size:16px;font-weight:600}#groups [aria-pressed=true]{background:var(--fill);color:var(--on)}#subs{display:flex;flex-wrap:wrap;column-gap:16px;min-height:44px;margin:4px 0 0}#subs button{min-height:44px;padding:0;border:0;border-radius:0;background:none;font-size:16px;font-weight:400}#subs span{display:block;padding:3px 0;border-bottom:3px solid transparent}#subs [aria-pressed=true]{font-weight:700}#subs [aria-pressed=true] span{border-color:var(--fill)}#more{margin:0}
 .wide{width:100%;min-height:60px;font-size:20px;margin-bottom:8px}#lead{font-size:17px}#lead:empty,#odds:empty{display:none}#facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}#facts span{font-size:15px;line-height:1.25;padding:4px 9px;border:2px solid var(--fill);border-radius:4px}#facts .y{background:var(--fill);color:var(--on)}#facts .s,#facts .t{border-style:dashed}.big{font-size:clamp(52px,17vw,76px)}.big.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
 #inside>summary,#about-you>summary{border-top:1px solid var(--bar);margin-top:24px}#about-you:not([hidden])+#inside>summary{margin-top:0}#about-you h2,#inside h2:first-of-type{margin-top:8px}#about-you[open]{padding-bottom:18px}#inside.flat h2:first-of-type{margin-top:28px}#inside.flat>summary{display:none}
 </style>
@@ -108,9 +111,10 @@ dialog .main{width:100%;margin-top:18px}
   <div id="card-q" aria-live="polite"><p id="lead"></p><p class="q" id="ask"></p><p id="odds"></p></div>
   <button class="main wide" id="next" hidden></button>
   <div id="composer" hidden><label class="q" for="yours">What do you want to ask?</label>
+    <input id="yours" autocomplete="off" spellcheck="false">
     <div id="groups" role="group" aria-label="Kinds of question"></div>
     <div id="subs" role="group" aria-label="Narrow it down"></div>
-    <input id="yours" autocomplete="off" spellcheck="false"><div id="hits"></div><button type="button" class="link" id="more" hidden>Show more</button></div>
+    <div id="hits"></div><button type="button" class="link" id="more" hidden>Show more</button></div>
   <div id="answers">
     <div class="row"><button class="main" data-a="y">Yes</button><button class="main" data-a="n">No</button></div>
     <div class="row three" id="soft"><button data-a="s">Sort of, more yes</button><button data-a="t">Sort of, more no</button><button data-a="?" id="dunno">They don't know</button></div>
@@ -183,10 +187,10 @@ const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(
 // Settings saved without a v are from when players from earlier games were left out by default, and those with v 1 from when the fun wording was on
 let E, S = blank(), setting = (s => s.v === 2 ? s : {...s, repeats: s.v ? s.repeats : true, fun: false, v: 2})(read(SET, {temp: 2, only: "all", first: "turns", share: false})), tally = read(TALLY, {you: 0, it: 0}), p, asked, opts = [], at = 0, timer = 0, over = false;
 // The stand: fans hold up cards that spell a question mark, then the initials of whoever is guessed.
-const FONT = {"?": "eh1246044", A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhf", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", V: "hhhhha4", W: "hhhllra", X: "hha4ahh", Y: "hha4444", Z: "v1248gv"}, COLS = 37, ROWS = 11;
+const FONT = {"?": "eh1246044", A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhf", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", V: "hhhhha4", W: "hhhllra", X: "hha4ahh", Y: "hha4444", Z: "v1248gv"}, COLS = 61, ROWS = 11;
 const late = x => `style="animation-delay:${Math.round(600 + x * 6.5)}ms"`;          // a wave runs along the stand: each column of cards, and each fan, a little after the last
 $("tifo").innerHTML = Array.from({length: COLS}, (_, c) => `<g ${late(c * 10)}>` + Array.from({length: ROWS}, (_, w) => { const n = w * COLS + c, t = (n * 37 % 11 - 5) * .9; return `<rect data-n="${n}" x="${c * 10 + .6}" y="${w * 10 + 1.6}" width="8.8" height="8.8" class="${(c * 5 + w * 3) % 7 < 3 ? "b" : ""}" style="transition-delay:${c * 14 + w * 9}ms" transform="rotate(${t} ${c * 10 + 5} ${w * 10 + 6})"/>`; }).join("") + "</g>").join("")
-  + Array.from({length: 26}, (_, i) => { const x = i * 15 - 4 + i * 7 % 5, y = 109 + i * 5 % 4; return `<g class="fan" ${late(x)}><path d="M${x - 5} ${y}a5 5.6 0 0 1 10 0v2q5 2 5 8v20h-20v-20q0-6 5-8z"/></g>`; }).join("") + '<path d="M0 118h370v8H0z"/>';
+  + Array.from({length: 42}, (_, i) => { const x = i * 15 - 4 + i * 7 % 5, y = 109 + i * 5 % 4; return `<g class="fan" ${late(x)}><path d="M${x - 5} ${y}a5 5.6 0 0 1 10 0v2q5 2 5 8v20h-20v-20q0-6 5-8z"/></g>`; }).join("") + '<path d="M0 118h610v8H0z"/>';
 $("stand").addEventListener("click", () => $("stand").classList.toggle("still"));
 const cards = [...$("tifo").querySelectorAll("rect")].sort((a, b) => a.dataset.n - b.dataset.n);
 function tifo(text, won) {
@@ -230,22 +234,25 @@ function advise() {                                                    // who yo
 const list = (id, rows) => $(id).innerHTML = rows.map(([kind, k, a, f], i) => `<li><span>${i + 1}. ${esc(say(kind, k, f))}</span><b class="${a}">${WORD[a]}</b></li>`).reverse().join("");
 const count = n => `${n} question${n === 1 ? "" : "s"}`, STAND = {y: "YES", n: "NO", s: "SORTA", t: "SORTA"};
 function side(id, now, note, held, n) { const e = $(id), h = e.querySelector(".held"); e.classList.toggle("now", now); e.querySelector("span").textContent = note; h.textContent = held; h.classList.toggle("un", held === "?"); e.querySelector(".n").textContent = count(n); }
+const nth = n => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
+const resumed = () => { const n = S.mode === "play" ? S.yours.length : S.log.length; return `Back to your ${over ? "last game" : "game"}<small>${S.mode === "play" ? `The program is ${esc(name(S.mine))}. You've asked ${count(n)}.` : S.mode === "watch" ? `Watching it play, ${count(n)} in.` : `Playing using it, ${count(n)} in.`}</small>`; };
 function draw() {
-  $("home").hidden = S.on || !!S.mode; $("setup").hidden = S.on || !S.mode; $("for-watch").hidden = $("pair").hidden = S.mode !== "watch"; $("card-note").textContent = S.mode === "watch" ? "Leave blank for a random one" : "Leave blank if there isn't one to see"; $("game").hidden = !S.on; $("fresh").hidden = !S.on; document.querySelector("header").classList.toggle("on", S.on); if (!S.on) { tifo("?"); return; }
+  const here = S.on && !away, slim = here && !over; $("stand").classList.toggle("slim", slim); $("tifo").setAttribute("viewBox", slim ? "0 12 610 103" : "120 -3 370 127"); $("composer").classList.remove("typing");
+  $("home").hidden = here || !S.on && !!S.mode; $("setup").hidden = S.on || !S.mode; $("resume").hidden = !away; $("home").querySelector("[data-mode=play]").classList.toggle("main", !away); if (away) $("resume").innerHTML = resumed(); $("for-watch").hidden = $("pair").hidden = S.mode !== "watch"; $("card-note").textContent = S.mode === "watch" ? "Leave blank for a random one" : "Leave blank if there isn't one to see"; $("game").hidden = $("fresh").hidden = !here; document.querySelector("header").classList.toggle("on", here); if (!here) { tifo("?"); return; }
   const play = S.mode === "play", watch = S.mode === "watch", n = S.log.length, last = S.log[n - 1], o = opts[at], mineLast = S.yours[S.yours.length - 1];
   const on = play && S.extra === "on", ask = play && lost() && !S.extra, found = play && S.extra === "found";
   const reveal = play && (!over || on) && S.reveal && !!mineLast, you = play && !reveal && (on || !over && S.turn === "you"), got = over && !!last && last[0] === "guess" && last[2] === "y" && S.end !== "you", won = got && !on, done = play && over && !on;
-  $("top").hidden = play; $("sides").hidden = !play;
+  $("top").hidden = play; $("sides").hidden = !play; $("sides").classList.toggle("slim", !over);
   if (play) {
     side("side-you", !done && (you || reveal) || S.end === "you", S.end === "you" ? "Winner" : found ? "Got there" : on ? "Still guessing" : you ? "Your turn" : "", done && !ask ? name(S.card) : "?", S.yours.length);
     side("side-it", !done && !you && !reveal || S.end === "it" && !on, S.end === "it" ? "Winner" : !done && !you && !reveal ? "Its turn" : "", name(S.mine), n);
   } else $("seen").innerHTML = `${watch ? `On its head: <b>${esc(name(S.mine))}</b>. ` : ""}${S.card >= 0 ? `Opponent: <b>${esc(name(S.card))}</b>` : "No opponent's card"}`;
   $("card-q").hidden = you; $("ask").classList.toggle("big", reveal); $("ask").classList.toggle("pop", reveal);
-  $("lead").textContent = reveal ? say(mineLast[0], mineLast[1], mineLast[3]) : done ? "" : play ? "The program asks" : "";
+  $("lead").textContent = reveal ? say(mineLast[0], mineLast[1], mineLast[3]) : done ? "" : play ? `The program asks its ${nth(n + 1)} question` : "";
   $("ask").textContent = done ? (S.end === "you" ? "You win" : ask ? "The program wins" : `You were ${name(S.card)}`) : reveal ? mineLast[2] === "?" ? "It doesn't know" : WORD[mineLast[2]].replace(", more yes", "").replace(", more no", "") : won ? `${name(last[1])}, in ${count(n)}` : S.truth >= 0 ? `It was ${name(S.truth)}` : over ? "I give up" : you ? "" : say(o[1], o[2]);
   $("odds").textContent = found ? `You got there in ${count(S.yours.length)}. The program needed ${n}.` : done ? `Score so far: you ${tally.you}, program ${tally.it}` : reveal ? (mineLast[2] === "s" ? "It's a borderline case, closer to yes." : mineLast[2] === "t" ? "It's a borderline case, closer to no." : mineLast[2] === "?" ? E.questions[mineLast[1]].plain ? "Its data doesn't say." : /worth/.test(say(mineLast[0], mineLast[1], false)) ? "Its data has no value for him." : "Its data doesn't have his club or its colours." : "") : S.truth >= 0 ? `It had asked ${count(n)}.` : over || you ? "" : play ? `Answer for ${name(S.mine)}` : `Question ${n + 1}. Chance of a yes: ${pc(o[3])}`;
   $("next").hidden = !reveal && !done; $("next").textContent = ask ? "Keep guessing" : done ? "Play again" : on ? "Ask another question" : "On to the program's question";
-  $("composer").hidden = !you; if (you) hits();
+  $("composer").hidden = !you; document.querySelector("label[for=yours]").textContent = S.yours.length ? `What's your ${nth(S.yours.length + 1)} question?` : "What do you want to ask?"; if (you) hits();
   $("answers").hidden = over || watch || you || reveal; $("soft").hidden = !over && !!o && o[1] === "guess"; $("dunno").textContent = play ? "I don't know" : "They don't know"; $("hint").hidden = true;
   $("other").hidden = over || S.mode !== "help"; $("peek").hidden = !play || over || you || reveal || o[1] === "guess"; $("deal").hidden = !play || over || n + S.yours.length > 0; $("quit").hidden = !play || !on && !ask && (over || n + S.yours.length === 0); $("quit").textContent = on || ask ? "Show me who I was" : "Give up";
   $("undo").hidden = watch || !n || play && !you && S.end !== "it" || !!S.extra; $("undo").textContent = play ? "Change my last answer" : "Undo";
@@ -302,7 +309,7 @@ const verdict = (k, i) => { if (E.unknown(k, i)) return "?"; const c = E.chance(
 const differ = who => S.log.filter(([kind, k, a]) => kind === "ask" && !E.unknown(k, who) && (a === "y" || a === "n") && /[yn]/.test(verdict(k, who)) && verdict(k, who) !== a);
 const peeked = () => { if ($("about-you").open && !$("about-you").hidden && S.mode === "play" && !over && !S.hint) { S.hint = true; keep(); } };      // for shared games: a player who saw its prediction had help
 const lost = () => S.mode === "play" && S.end === "it", unseen = () => lost() && (!S.extra || S.extra === "on");
-const show = () => { replay(); peeked(); send(); keep(); draw(); scrollTo(0, 0); step(); };
+const show = () => { enter(); replay(); peeked(); send(); keep(); draw(); scrollTo(0, 0); step(); };
 function send() {                                                       // a finished game, if sharing was on when it started and still is
   if (!GAMES || !over || !S.share || !setting.share || S.mode === "watch" || S.extra === "on" || !S.log.length && !S.yours.length) return;
   const last = S.log[S.log.length - 1], result = S.mode === "play" ? S.end : last && last[0] === "guess" && last[2] === "y" ? "found" : S.truth >= 0 ? "told" : "gave_up";
@@ -321,10 +328,21 @@ function answer(a) {
   const o = opts[at]; if (!o || over) return; if (o[1] === "guess" && a !== "y") a = "n";
   S.log.push([o[1], o[2], a]); if (S.mode === "play") { S.turn = "you"; if (o[1] === "guess" && a === "y") finish("it"); } show();
 }
-function step() { clearTimeout(timer); if (S.on && S.mode === "watch" && !over) timer = setTimeout(() => { const [, kind, k] = opts[at]; answer(kind === "guess" ? name(k) === name(S.mine) ? "y" : "n" : verdict(k, S.mine)); }, 1100); }
+function step() { clearTimeout(timer); if (S.on && !away && S.mode === "watch" && !over) timer = setTimeout(() => { const [, kind, k] = opts[at]; answer(kind === "guess" ? name(k) === name(S.mine) ? "y" : "n" : verdict(k, S.mine)); }, 1100); }
 tifo("?");
 function undo() { if ($("undo").hidden) return; S.reveal = false; if (S.truth >= 0) { S.truth = -1; show(); return; } if (S.end === "it") { S.end = ""; tally.it--; write(TALLY, tally); } S.log.pop(); S.turn = "it"; show(); }
-function reset(mode = "") { clearTimeout(timer); S = {...blank(), mode}; keep(); $("card").value = $("mine").value = ""; $("wrong").textContent = ""; draw(); scrollTo(0, 0); }
+// The menu is one page in the browser's history and anything opened from it is a second, so Back returns to the menu, with the game kept
+let away = false, leaving = false; const at_ = () => history.state?.at, go = (how, at) => { try { history[how]({at}, ""); } catch {} };
+const enter = () => { away = false; if (!leaving && at_() !== "in") { go("replaceState", "menu"); go("pushState", "in"); } };
+const leave = () => { if (at_() !== "in" || leaving) return; leaving = true; history.back(); setTimeout(() => { if (leaving) arrived(); }, 600); };
+const arrived = () => { leaving = false; if (S.on && !away || !S.on && S.mode) enter(); };             // something else was opened before the browser had gone back
+try { history.scrollRestoration = "manual"; } catch {}
+addEventListener("popstate", () => {
+  if (leaving) return arrived(); if (!E) return; $("settings").close(); clearTimeout(timer);
+  if (at_() === "in") { if (S.on) away = false; } else if (S.on) away = true; else S = blank();
+  keep(); draw(); scrollTo(0, 0); step();
+});
+function reset(mode = "") { clearTimeout(timer); S = {...blank(), mode}; away = false; if (mode) enter(); else leave(); keep(); $("card").value = $("mine").value = ""; $("wrong").textContent = ""; draw(); scrollTo(0, 0); }
 
 // Play against it: deal two players the way the producer would, then take turns
 function deal(first) { S = {...blank(), ...setting, mode: "play", skip: recent(), on: true}; $("inside").open = $("about-you").open = false; group = "All"; shown = FEW; S.card = E.draw(dealt(-1, S)); S.mine = E.draw(dealt(S.card, S)); S.turn = S.began = first; write(SEEN, {ids: [...S.skip, S.card, S.mine].slice(-20)}); show(); }
@@ -367,7 +385,7 @@ function hits() {
   const typed = all.length > 0, sub = picked[group], fun = !typed && sub === "Fun", guess = group === "Guess", who = text.replace(/^\s*am i\b\s*/i, "").replace(/\?/g, "").trim();
   const asking = all.length > 1 && /^(have|has|did|do|does|is|was|were|could|can|would)$/.test(all[0]), phrase = " " + all.join(" ");      // the start of a question, so not a name
   for (const b of $("groups").children) b.setAttribute("aria-pressed", String(b.dataset.g === group)); $("yours").placeholder = guess ? "Type a footballer's name" : group === "All" ? "Type a question, club, country or name" : `Search under ${group}`;
-  $("subs").hidden = guess || group === "All"; $("subs").style.visibility = typed ? "hidden" : ""; $("subs").innerHTML = Object.keys(GROUPS[group] || {}).map(x => `<button type="button" data-s="${x}" aria-pressed="${x === sub}"><span>${x}</span></button>`).join("");
+  $("subs").hidden = typed || guess || group === "All";  $("subs").innerHTML = Object.keys(GROUPS[group] || {}).map(x => `<button type="button" data-s="${x}" aria-pressed="${x === sub}"><span>${x}</span></button>`).join("");
   // a question matches if it has the words typed so far as they stand, or every word of them that says something
   const as = q => all.length > 1 || !want.length ? q.said.startsWith(phrase) ? 2 : q.said.includes(phrase) || !want.length && /playing/i.test(text) && q.text === "Am I still playing?" ? 1 : 0 : 0;
   const search = g => bank.map((q, k) => [q, k, as(q)]).filter(([q, , n]) => (n || want.length && want.every(w => q.words.some(v => v.startsWith(w)))) && inside(q, g)).sort(([a, , m], [b, , n]) => (n > 1) - (m > 1) || (/\b(one|1|same)[- ]club\b/i.test(text) ? /only ever/.test(b.text) - /only ever/.test(a.text) : 0) || !!a.plain - !!b.plain || (top ? 0 : /top flight/.test(a.text) - /top flight/.test(b.text)) || (side ? b.side - a.side : 0) || (from ? b.from - a.from : 0) || (past ? b.ever - a.ever : now || /worth|value|\d ?m/i.test(text) ? a.ever - b.ever : 0) || (a.kit && b.kit ? (/one of|colou?rs\b/i.test(text) ? (b.kit === 2) - (a.kit === 2) : 0) || a.kit - b.kit : 0) || b.size - a.size).map(([, k]) => k);
@@ -395,7 +413,7 @@ const card = picker("card"), mine = picker("mine"), real = picker("real");
 $("was").addEventListener("click", () => { const h = $("truth").hidden; $("truth").hidden = !h; $("others").hidden = true; $("was").setAttribute("aria-expanded", String(h)); $("unknown").textContent = ""; if (h) { $("real").value = ""; $("real").focus(); } });
 $("truth").addEventListener("submit", e => { e.preventDefault(); const i = real(); if (i === null || i < 0) $("unknown").textContent = $("real").value.trim() ? `${$("real").value.trim()} isn't in its database, so it could never have got him.` : "Type the footballer's name."; else if (i === S.card) $("unknown").textContent = "That's the card on your opponent's head."; else { S.truth = i; $("real").blur(); show(); } });
 $("pair").addEventListener("click", () => { if (!E) return; const [m, c] = two(-1, -1, {...blank(), ...setting}); mine.set(m); card.set(c); $("wrong").textContent = ""; });
-$("home").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b || !E) return; if (b.dataset.mode === "play") deal(starter()); else { reset(b.dataset.mode); (b.dataset.mode === "watch" ? $("mine") : $("card")).focus({preventScroll: true}); } });
+$("home").addEventListener("click", e => { if (e.target.closest("#resume")) return show(); const b = e.target.closest("[data-mode]"); if (!b || !E) return; if (b.dataset.mode === "play") deal(starter()); else { reset(b.dataset.mode); (b.dataset.mode === "watch" ? $("mine") : $("card")).focus({preventScroll: true}); } });
 $("setup").addEventListener("submit", e => {
   e.preventDefault(); if (!E) return; const c = card(); let m = S.mode === "watch" ? mine() : -1;
   const lost = [m === null && $("mine").value, c === null && $("card").value].filter(Boolean);
@@ -405,9 +423,10 @@ $("setup").addEventListener("submit", e => {
 });
 $("back").addEventListener("click", () => reset());
 $("answers").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
+$("yours").addEventListener("focus", () => { if (!matchMedia("(pointer:coarse)").matches) return; $("composer").classList.add("typing"); const up = () => document.activeElement === $("yours") && $("yours").scrollIntoView({block: "start"}); up(); setTimeout(up, 350); });
 $("yours").addEventListener("input", () => { shown = FEW; hits(); }); $("yours").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("hits").querySelector("button")?.focus(); } });
 $("hits").addEventListener("click", e => { if (e.target.closest("[data-all]")) { pick("All"); $("yours").focus({preventScroll: true}); return; } const b = e.target.closest("[data-k]"); if (b) put(b.dataset.kind, +b.dataset.k, b.dataset.f === "1"); });
-$("peek").addEventListener("click", () => { const c = E.chance(opts[at][2], S.mine); $("hint").hidden = false; $("hint").textContent = E.unknown(opts[at][2], S.mine) ? `Its database has no ${E.questions[opts[at][2]].plain ? "record of that" : (q => /worth/.test(q) ? "value" : /cost more/.test(q) ? "transfer fees" : /taller/.test(q) ? "height" : /league goals/.test(q) ? "full record of league goals" : /my team|a team in/.test(q) ? "shirt colours" : /footed/.test(q) ? "record of the stronger foot" : /stop playing/.test(q) ? "last season" : /on the (left|right)/.test(q) ? "side of the pitch" : /join|at my club/.test(q) ? "date of joining" : /main part|than \w+ (clubs|countries)|only ever/.test(q) ? "full record of clubs" : /language|coast|island/.test(q) ? "country" : /^Am I a/.test(q) ? "position" : "current club")(say(opts[at][1], opts[at][2], false))} for ${name(S.mine)}.` : `Its database says ${c > .65 ? "yes" : c < .35 ? "no" : c >= .5 ? "sort of, more yes" : "sort of, more no"} for ${name(S.mine)} (${pc(c)} chance of a yes).`; });
+$("peek").addEventListener("click", () => { const c = E.chance(opts[at][2], S.mine); $("hint").hidden = false; $("hint").innerHTML = E.unknown(opts[at][2], S.mine) ? `<b>Not known</b>Its database has no ${E.questions[opts[at][2]].plain ? "record of that" : (q => /worth/.test(q) ? "value" : /cost more/.test(q) ? "transfer fees" : /taller/.test(q) ? "height" : /league goals/.test(q) ? "full record of league goals" : /my team|a team in/.test(q) ? "shirt colours" : /footed/.test(q) ? "record of the stronger foot" : /stop playing/.test(q) ? "last season" : /on the (left|right)/.test(q) ? "side of the pitch" : /join|at my club/.test(q) ? "date of joining" : /main part|than \w+ (clubs|countries)|only ever/.test(q) ? "full record of clubs" : /language|coast|island/.test(q) ? "country" : /^Am I a/.test(q) ? "position" : "current club")(say(opts[at][1], opts[at][2], false))} for ${esc(name(S.mine))}.` : `<b>${c > .65 ? "Yes" : c < .35 ? "No" : c >= .5 ? "Sort of, more yes" : "Sort of, more no"}</b>That's for ${esc(name(S.mine))}, with a ${pc(c)} chance of a yes.`; });
 $("deal").addEventListener("click", () => deal(S.turn));
 $("about-you").addEventListener("toggle", () => { peeked(); if (E && S.on) advise(); });
 $("tip-ask").addEventListener("click", () => { if (tip && !$("composer").hidden) put(tip[1], tip[2]); });
@@ -427,7 +446,7 @@ $("copy").addEventListener("click", async () => {
   const rows = r => r.map(([kind, k, a, f], i) => `${i + 1}. ${say(kind, k, f)} ${WORD[a]}`), t = [S.mode === "play" ? `On its head: ${name(S.mine)}. On yours: ${over && !unseen() ? name(S.card) : "?"}` : $("seen").textContent, ...(S.mode === "play" ? [`Players: ${TEMP[S.temp][1]}, ${$("only").querySelector(`[value=${S.only}]`).textContent.toLowerCase()}`] : []), ...(S.yours.length ? ["Your questions", ...rows(S.yours), "Its questions"] : []), ...rows(S.log), S.extra === "on" ? "The program won. Still guessing." : S.extra ? `The program won. ${$("ask").textContent}. ${S.extra === "found" ? $("odds").textContent : ""}`.trim() : over ? `${$("ask").textContent}. ${$("odds").textContent}`.trim() : "Unfinished"].join("\n");
   try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Couldn't copy"; }
 });
-addEventListener("keydown", e => { if (!S.on || $("answers").hidden || $("settings").open || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === "u") undo(); else if (k === "o" && !$("other").hidden) $("other").click(); else if (WORD[k]) answer(k); });
+addEventListener("keydown", e => { if (!S.on || away || $("answers").hidden || $("settings").open || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === "u") undo(); else if (k === "o" && !$("other").hidden) $("other").click(); else if (WORD[k]) answer(k); });
 
 async function start() {
   try { const [P, Q] = await Promise.all(["players.json", "questions.json"].map(f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); }))); E = engine(P, Q); bank = Q.map((q, k) => ({text: q.text, fun: !!q.fun, plain: !!q.plain, meaning: q.plain || q.text, said: " " + words(q.text).join(" "), words: words(q.text + " " + (q.plain || "")).concat(/my team|a team in/.test(q.text) ? ["colour", "colours", "color", "colors", "shirt", "shirts", "kit", "kits", "wear", "wears", "strip", "jersey", "primarily", "team", "home"] : /worth/.test(q.text) ? ["value", "valued", "market", "price", "million", "transfer", "transfermarkt", "expensive"] : EXTRA.flatMap(([rx, w]) => rx.test(q.text) ? w : [])), ever: /ever/.test(q.text) ? 1 : 0, side: /^Have I played for (?!more)|\bcaps\b/.test(q.text) ? 1 : 0, from: /^Am I from/.test(q.text) ? 1 : 0, kit: /^Does my team/.test(q.text) ? 1 : /my team's colours/.test(q.text) ? 2 : /a team in/.test(q.text) ? 3 : 0, size: 0})); E.share(E.prior(-1, E.used)).forEach((y, k) => bank[k].size = y); }
@@ -435,7 +454,8 @@ async function start() {
   const s = read(KEY, null);
   if (s && Array.isArray(s.log)) { S = {...blank(), ...s}; if (S.on && !S.mode) S.mode = S.mine >= 0 ? "watch" : "help"; if (s.end === "it" && s.extra === undefined) S.extra = "shown"; }
   $("note").textContent = ""; for (const b of $("home").querySelectorAll("button")) b.disabled = false;
-  if (S.on) replay(); draw(); step();
+  if (S.on) { replay(); if (at_() === "menu") away = true; else enter(); } else if (S.mode) enter();
+  draw(); step();
 }
 start();
 }
