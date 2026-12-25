@@ -318,6 +318,10 @@
     color:var(--cd,var(--ink-faint));background:var(--cs,var(--paper-2));padding:3px 8px;white-space:nowrap;
     transition:background .16s;}
   .cmpv:hover .cmpv-path{background:var(--paper);}
+  /* the books' colours, as in the sidebar of COMPOSE: each card names its own in --c */
+  .cmp-versions .cmpv{--cs:color-mix(in oklab,var(--c) 8%,var(--paper));}
+  .cmp-versions .cmpv-path, .cmp-versions .cmpv:hover .cmpv-path{background:var(--c);color:#fff;}
+  .cmp-versions .cmpv:hover .cmpv-name .ar{color:var(--c);}
   .cmpv-desc{font-size:0.86rem;line-height:1.5;color:var(--ink-soft);margin:0;}
   .cmpv-desc a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px;}
   .cmpv-desc em{font-style:italic;}
@@ -640,19 +644,19 @@
           <h3 class="cmp-h">Worksheets</h3>
           <p class="cmp-note">Each link opens its set. The code works too, typed into the app.</p>
           <div class="cmp-versions">
-            <a class="cmpv" style="--c:oklch(0.65 0.09 185);--cs:oklch(0.955 0.028 185);--cd:oklch(0.38 0.06 195);" href="https://compose.tstephen.com/?code=KT6WF4" target="_blank" rel="noopener">
+            <a class="cmpv" style="--c:#1f689d;" href="https://compose.tstephen.com/?code=KT6WF4" target="_blank" rel="noopener">
               <div class="cmpv-head"><span class="cmpv-name">Coppock &amp; Champollion <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code KT6WF4</span></div>
-              <p class="cmpv-desc">Worksheets for <em>Invitation to Formal Semantics</em>, <span style="white-space:nowrap">§6–§12</span>.</p>
+              <p class="cmpv-desc">Worksheets for <em>Invitation to Formal Semantics</em>, <span style="white-space:nowrap">§6–§13</span>.</p>
             </a>
-            <a class="cmpv" style="--c:oklch(0.6 0.09 255);--cs:oklch(0.945 0.02 250);--cd:oklch(0.36 0.05 255);" href="https://compose.tstephen.com/?code=CETGZ4" target="_blank" rel="noopener">
+            <a class="cmpv" style="--c:#6f2e73;" href="https://compose.tstephen.com/?code=CETGZ4" target="_blank" rel="noopener">
               <div class="cmpv-head"><span class="cmpv-name">Heim &amp; Kratzer <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code CETGZ4</span></div>
               <p class="cmpv-desc">Worksheets for <em>Semantics in Generative Grammar</em>.</p>
             </a>
-            <a class="cmpv" style="--c:oklch(0.62 0.1 145);--cs:oklch(0.955 0.03 145);--cd:oklch(0.38 0.07 150);" href="https://compose.tstephen.com/?code=JEF75G" target="_blank" rel="noopener">
+            <a class="cmpv" style="--c:#177b7b;" href="https://compose.tstephen.com/?code=JEF75G" target="_blank" rel="noopener">
               <div class="cmpv-head"><span class="cmpv-name">Altshuler, Parsons &amp; Schwarzschild <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code JEF75G</span></div>
               <p class="cmpv-desc">Chapters 3–5 of <em>A Course in Semantics</em>, in the book's own system of translation into logic.</p>
             </a>
-            <a class="cmpv" style="--c:oklch(0.6 0.1 330);--cs:oklch(0.955 0.025 330);--cd:oklch(0.4 0.07 330);" href="https://compose.tstephen.com/?code=QIPYVM" target="_blank" rel="noopener">
+            <a class="cmpv" style="--c:#856717;" href="https://compose.tstephen.com/?code=QIPYVM" target="_blank" rel="noopener">
               <div class="cmpv-head"><span class="cmpv-name">Classic papers <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code QIPYVM</span></div>
               <p class="cmpv-desc">Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981 and Link 1983.</p>
             </a>
