@@ -55,7 +55,7 @@ button, input { font-family: inherit; font-weight: inherit; color: inherit; }
 
 /* ---- shell ------------------------------------------------------------- */
 .demo {
-  height: 100%; display: flex; flex-direction: column;
+  position: relative; height: 100%; display: flex; flex-direction: column;
   background:
     radial-gradient(circle at 18% 12%, var(--bg-grain) 0, transparent 40%),
     radial-gradient(circle at 86% 84%, var(--bg-grain) 0, transparent 44%),
@@ -72,16 +72,11 @@ button, input { font-family: inherit; font-weight: inherit; color: inherit; }
 .d-eyebrow .mark { color: var(--accent); font-size: 14px; letter-spacing: 0; text-transform: none; }
 .d-eyebrow .spacer { flex: 1; }
 .d-eyebrow .count { letter-spacing: 0.04em; text-transform: none; font-size: 12px; }
-.d-eyebrow .d-tools, .d-eyebrow .d-auto { letter-spacing: 0; text-transform: none; }
-.d-auto {
-  flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); border-radius: 999px; padding: 2px 11px;
-}
-.d-auto[hidden] { display: none; }
+.d-eyebrow .d-tools { letter-spacing: 0; text-transform: none; }
+.d-play { flex: 0 0 auto; margin-left: auto; padding: 3px 11px; }
+.d-play svg { width: 10px; height: 10px; margin-right: 6px; fill: currentColor; }
 .d-title-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
 .d-title { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; margin: 0; flex: 1 1 auto; line-height: 1.25; }
-.d-title-row .d-auto { margin-right: auto; }
-.d-title-row:has(.d-auto:not([hidden])) .d-title { flex: 0 1 auto; }
 .d-tools { display: flex; gap: 6px; }
 .btn-ghost {
   background: var(--panel-2); color: var(--ink-soft); border: 1px solid var(--line);
@@ -90,11 +85,12 @@ button, input { font-family: inherit; font-weight: inherit; color: inherit; }
 }
 .btn-ghost:hover { border-color: var(--accent); color: var(--ink); }
 .btn-ghost.on { color: var(--accent-ink); background: var(--accent-soft); border-color: var(--accent); }
-.d-sub { margin-top: 4px; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.d-sub { display: flex; align-items: center; margin-top: 4px; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
 .d-sub .step {
   font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--accent-ink); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 7px; white-space: nowrap;
+  color: var(--accent-ink); background: var(--accent-soft); border: 1px solid transparent; border-radius: 5px; padding: 3px 8px; margin: 0 9px 0 0; flex: 0 0 auto; white-space: nowrap; cursor: pointer;
 }
+.d-sub .step:hover, .d-sub .step[aria-expanded="true"] { border-color: var(--accent); }
 .d-sub .topic { font-weight: 600; color: var(--ink-soft); }
 .d-sub .detail { font-style: italic; }
 .d-sub .detail::before { content: '·'; font-style: normal; margin: 0 6px; color: var(--faint); }
@@ -264,6 +260,31 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   padding: 8px 18px; border-top: 1px solid var(--line);
   background: color-mix(in oklab, var(--panel) 90%, transparent);
 }
+.nav-step {
+  flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink-soft);
+  display: grid; place-items: center; cursor: pointer; transition: all .15s;
+}
+.nav-step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-step:hover { border-color: var(--accent); color: var(--accent-ink); }
+.nav-step[aria-disabled="true"] { opacity: 0.4; cursor: default; border-color: var(--line); color: var(--ink-soft); }
+.nav-now { display: none; }
+/* every sentence by name, over the tree */
+.d-list {
+  position: absolute; left: 0; right: 0; z-index: 30; margin: 0; padding: 6px 10px; list-style: none; overflow-y: auto;
+  background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.d-list[hidden] { display: none; }
+.d-list button {
+  width: 100%; min-height: 48px; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 2px 12px; padding: 6px 8px;
+  border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; line-height: 1.3;
+}
+.d-list button:hover { background: var(--accent-soft); }
+.d-list .n { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.d-list .s { font-size: 15.5px; font-weight: 600; }
+.d-list .t { grid-column: 2; font-size: 13px; color: var(--muted); }
+.d-list .ok { grid-row: span 2; font-size: 12.5px; font-weight: 600; color: oklch(0.42 0.1 150); }
+.d-list .solved .n { border-color: var(--good); color: oklch(0.42 0.1 150); }
+.d-list [aria-current] .n { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .nav-pills { display: flex; align-items: center; gap: 7px; position: relative; }
 .nav-pills::before { content: ''; position: absolute; left: 13px; right: 13px; top: 50%; height: 1.5px; margin-top: -0.75px; background: var(--line); }
 .nav-pill {
@@ -317,14 +338,26 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   .demo-dock { padding-top: 9px; padding-bottom: 10px; gap: 7px; }
   .entry input { font-size: 16px; }
   .palette .br, .palette .sep { display: none; }
-  .nav-pills { gap: 4px; }
-  .nav-pill { width: 24px; height: 24px; font-size: 11px; }
-  .demo-nav { gap: 6px; }
-  .cta-link { padding: 4px 10px; }
+  .nav-pills { display: none; }
+  .nav-step { width: 40px; height: 40px; }
+  .nav-now {
+    display: block; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+    font-size: 14px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; cursor: pointer;
+  }
+  .nav-now[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
+  .demo-nav { gap: 5px; }
+  .cta-link { padding: 0 12px; min-height: 40px; }
   .cta-link .wd { display: none; }
   .sym-key { min-width: 31px; height: 32px; font-size: 15px; }
   .alias-hint:not(.keep) { display: none; }
   .link-note { left: 8px; bottom: 8px; max-width: calc(100% - 16px); font-size: 13px; }
+}
+@media (max-width: 330px) {
+  .d-eyebrow { gap: 6px; }
+  .d-eyebrow .mark + span { display: none; }
+  .demo-nav { padding-left: 9px; padding-right: 9px; gap: 4px; }
+  .nav-now { padding: 0 7px; }
+  .cta-link { padding: 0 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -345,13 +378,12 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     </div>
     <div class="d-title-row">
       <h1 class="d-title" id="d-title">“Frodo runs”</h1>
-      <span class="d-auto" id="d-auto" hidden>Playing. Click to take over.</span>
       <div class="d-tools">
         <button type="button" class="btn-ghost" id="d-tc" aria-pressed="false">Truth conditions</button>
         <button type="button" class="btn-ghost" id="d-reset">↺ Reset</button>
       </div>
     </div>
-    <div class="d-sub" id="d-sub"></div>
+    <div class="d-sub" id="d-sub"><button type="button" class="step" aria-controls="d-list" aria-expanded="false">1 of 7</button><span id="d-about"></span><button type="button" class="btn-ghost d-play" id="d-play">Autoplay</button></div>
     <div class="d-target" id="d-target" hidden></div>
   </header>
   <div class="demo-stage">
@@ -362,8 +394,12 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     <div class="link-note" id="link-note" role="status" hidden></div>
   </div>
   <div class="demo-dock" id="demo-dock" aria-live="polite"></div>
+  <ol class="d-list" id="d-list" hidden></ol>
   <nav class="demo-nav" aria-label="Demo sentences">
+    <button type="button" class="nav-step" id="d-prev" aria-label="Previous sentence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="nav-pills" id="demo-pills"></div>
+    <button type="button" class="nav-now" aria-controls="d-list" aria-expanded="false">1 of 7</button>
+    <button type="button" class="nav-step" id="d-next" aria-label="Next sentence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <span class="grow"></span>
     <a class="cta-link" href="https://compose.tstephen.com" target="_blank" rel="noopener" aria-label="Open COMPOSE"><span class="wd">Open </span>COMPOSE <span aria-hidden="true">↗</span></a>
   </nav>
@@ -411,37 +447,37 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   var EXERCISES = [
     { sentence: 'Frodo runs', topic: 'Function Application',
       tree: '[.S [.DP Frodo ] [.VP runs ] ]',
-      rules: ['fa', 'nn'],
+      rules: ['fa', 'pm'],
       note: 'A subject of type e combines with an intransitive verb of type ⟨e,t⟩ by Function Application, giving a proposition of type t.' },
     { sentence: 'Frodo trusts Sam', topic: 'Transitive verb',
       tree: '[.S [.DP Frodo ] [.VP [.V trusts ] [.DP Sam ] ] ]',
-      rules: ['fa', 'nn'],
+      rules: ['fa', 'pm'],
       note: 'A transitive verb of type ⟨e,⟨e,t⟩⟩ takes its object first, then its subject: two applications.' },
     { sentence: 'Every hobbit drinks', topic: 'Quantifier',
       tree: '[.S [.DP [.D every ] [.NP hobbit ] ] [.VP drinks ] ]',
-      rules: ['fa', 'nn'],
+      rules: ['fa', 'pm'],
       note: '“Every” is a determiner of type ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩. It takes its restrictor noun, then the predicate.' },
     { sentence: 'Pippin is a mischievous hobbit', topic: 'Predicate Modification',
       tree: '[.S [.DP Pippin ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP mischievous ] [.NP hobbit ] ] ] ] ]',
-      rules: ['fa', 'pm', 'nn'],
+      rules: ['fa', 'pm'],
       note: 'The adjective and the noun, both of type ⟨e,t⟩, combine by Predicate Modification: λx.[F(x) ∧ G(x)].' },
     { sentence: 'Every hobbit who drinks sings', topic: 'Relative clause',
       tree: '[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP drinks ] ] ] ] ] ] [.VP sings ] ]',
-      rules: ['fa', 'pm', 'nn', 'pa'],
+      rules: ['fa', 'pm', 'pa'],
       note: 'Predicate Abstraction over the trace t₁ makes the relative clause a predicate, λx₁.drink(x₁). It joins the noun by Predicate Modification and restricts “every”.' },
     /* "Every hobbit who travels fears some evil creature" with its object raised
        to the sentence, as the app raises it (LCFormat.applyQR, index 2) */
     { sentence: 'Every hobbit who travels fears some evil creature', topic: 'Inverse scope',
       sub: 'The object has been raised.',
       tree: '[.S [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] [.LP 2 [.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP travels ] ] ] ] ] ] [.VP [.V fears ] t_2 ] ] ] ]',
-      rules: ['fa', 'pm', 'nn', 'pa'],
+      rules: ['fa', 'pm', 'pa'],
       note: 'The raised object left the trace t₂. Predicate Abstraction over index 2 makes the clause a predicate, and “some evil creature” takes it as its argument, so “some” has scope over “every”. In COMPOSE you raise the object yourself.' },
     /* Coppock & Champollion's future (the library's ch12.3-future, group B), with
        that worksheet's own domain and entries: times are of type i */
     { sentence: 'Frodo will forge the sword', topic: 'Tense and aspect',
       sub: 'will is PRES with WOLL.',
       tree: '[.TP [.T′ PRES T₁ ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]',
-      rules: ['fa', 'pm', 'nn', 'pa'],
+      rules: ['fa', 'pm', 'pa'],
       domain: { multiLetterNames: true, constants: { e: 'f s g n a b l m o w', i: 'now dawn dusk noon' },
                 variables: { e: 'x y z', i: "t t' t'' t1 t2 t3", it: 'P Q R', et: 'X Y Z', t: 'p q' } },
       lexicon: [
@@ -466,11 +502,12 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   var idx = 0, root = null, solution = null, M = null;
   var meanings = {}, solved = {}, solvedFlag = {}, played = {};
   var sel = null, chosen = null, val = '', fb = null, rejected = {}, hint = null;
+  var listFrom = null;
   var showTC = false, whole = false, tipped = false;
   var hover = null, pin = null;                 // what is pointed at: { node, step } or { tok }
   var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
-  var auto = { on: false, done: false, timers: [] }, touched = false;
+  var auto = { on: false, step: 0, timers: [] };
 
   /* ---- helpers ------------------------------------------------------------ */
   function isLeaf(n) { return !n.children || n.children.length === 0; }
@@ -512,21 +549,18 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       result: { term: E.normalize(raw), type: type, raw: raw, inner: child.term },
       desc: F.ruleLine('pa') + ' Here the variable is ' + sub(v) + ', and the node has type ' + E.typeToStr(type) + '.' }];
   }
-  /* non-branching nodes take their child's meaning as soon as it has one,
-     as with the app's "Auto-resolve non-branching" option */
-  function autoNN() {
-    var again = true, guard = 0;
-    while (again && guard++ < 50) {
-      again = false;
-      layout.nodes.forEach(function (e) {
-        var n = e.node;
-        if (isLeaf(n) || meanings[n.id] || isPA(n) || realChildren(n).length !== 1) return;
-        var cm = getMeaning(realChildren(n)[0]);
-        if (cm) { meanings[n.id] = { term: cm.term, type: cm.type, rule: 'NN', auto: true }; again = true; }
-      });
-    }
-    if (allDone()) { if (auto.on) played[idx] = true; else if (!played[idx]) solvedFlag[idx] = true; }
+  /* The trees are the library's, drawn without their non-branching nodes: what
+     stands under one takes its place, and a word keeps the category over it. */
+  function flat(n) {
+    if (isLeaf(n)) return n;
+    n.children = n.children.map(flat);
+    if (n.children.length !== 1) return n;
+    var c = n.children[0];
+    if (isLeaf(c)) c.cat = n.label; else c.label = n.label;
+    return c;
   }
+  /* a sentence worked through by the visitor counts as solved; one that was played, in whole or in part, does not */
+  function settle() { if (allDone() && !played[idx]) solvedFlag[idx] = true; }
   function leafText(n) { var t = F.traceOf(SET, n.word); return t ? 't' + sub(t.idx) : F.plainLeaf(n.word); }
   function spanOf(n) {
     if (isLeaf(n)) return indexOf(n) !== null ? '' : leafText(n);
@@ -547,7 +581,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   // `state` is said after what the box shows, for a screen reader: the box is
   // named by its own text, so that what is seen and what is heard agree
   function boxHTML(node, m, state) {
-    if (isLeaf(node)) return '<span class="node-word">' + esc(leafText(node)) + '</span>';
+    if (isLeaf(node)) return (node.cat ? '<span class="node-label">' + esc(node.cat) + '</span> ' : '') + '<span class="node-word">' + esc(leafText(node)) + '</span>';
     return '<span class="node-label">' + esc(node.label || '•') + '</span> ' +
       (m ? '' : '<span class="node-span">' + esc(spanOf(node)) + '</span> ') +
       (m && m.rule ? '<span class="node-rule-tag">' + esc(m.rule) + '</span> ' : '') +
@@ -620,19 +654,19 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   }
 
   /* ---- DOM ---------------------------------------------------------------- */
-  var $canvas, $sizer, $zoom, $inner, $dock, $pills, $note, $whole, $auto, nodeEls = {};
+  var $canvas, $sizer, $zoom, $inner, $dock, $pills, $note, $whole, $play, nodeEls = {};
 
   function loadExercise(i) {
     idx = i;
     SET = EXERCISES[i].set || BASE;
-    root = F.parseTree(EXERCISES[i].tree);
+    root = flat(F.parseTree(EXERCISES[i].tree));
     solution = F.solveTree(root, SET);
     meanings = solved[i] || (solved[i] = {});
     sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null;
     hover = null; pin = null; whole = false; M = null;
     $zoom.innerHTML = '';
     layout = layoutTree(root, sizes(root));
-    autoNN();
+    settle();
     buildCanvas();
     renderHead();
     renderDock();
@@ -643,7 +677,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   function renderHead() {
     document.getElementById('d-title').textContent = '“' + EXERCISES[idx].sentence + '”';
     // where this sentence stands among the others, and what it adds
-    document.getElementById('d-sub').innerHTML = '<span class="step">' + (idx + 1) + ' of ' + EXERCISES.length + '</span><span class="topic">' + esc(EXERCISES[idx].topic) + '</span>' +
+    document.getElementById('d-about').innerHTML = '<span class="topic">' + esc(EXERCISES[idx].topic) + '</span>' +
       (EXERCISES[idx].sub ? '<span class="detail">' + esc(EXERCISES[idx].sub) + '</span>' : '');
     var n = Object.keys(solvedFlag).length;
     document.getElementById('d-count').textContent = n + '/' + EXERCISES.length + ' solved';
@@ -828,7 +862,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 
   function resolveNode(node, resolved) {
     meanings[node.id] = resolved;
-    autoNN();
+    settle();
     refreshNodes(); renderHead();
   }
 
@@ -892,7 +926,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       if (parent) clearUp(parent);
     })(node);
     delete solvedFlag[idx]; delete played[idx];
-    autoNN();
+    settle();
     sel = null; fb = null; chosen = null;
     renderAll(); renderHead();
   }
@@ -900,7 +934,7 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   function resetAll() {
     solved[idx] = meanings = {};
     delete solvedFlag[idx]; delete played[idx];
-    autoNN();
+    settle();
     sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null; pin = null; hover = null; whole = false;
     renderAll(); renderHead();
   }
@@ -952,15 +986,15 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       var tip = tipped || was ? '' : (canHover ? 'Point at a node or a variable to see where its parts come from.' : 'Tap a word or a node to see where its parts come from.');
       tipped = tipped || !was;
       $dock.appendChild(el('div', 'feedback good fade-in',
-        '<span class="fi" aria-hidden="true">✓</span><div>' + (was ? 'That was one derivation, played for you.' : 'Derivation complete. The root gives the truth conditions.') +
+        '<span class="fi" aria-hidden="true">✓</span><div>' + (was ? 'Played through. The root gives the truth conditions.' : 'Derivation complete. The root gives the truth conditions.') +
         '<span class="note">' + esc(EXERCISES[idx].note) + (tip ? ' ' + tip : '') + (last ? ' The library goes on to plurals, events, modals and attitudes.' : '') + '</span></div>'));
-      if (!last) row.appendChild(primary(was ? 'Your turn: next sentence →' : 'Next sentence →', function () { loadExercise(idx + 1); }));
+      if (was) row.appendChild(primary('Solve it yourself', resetAll));
+      if (!last) row.appendChild((was ? ghost : primary)('Next sentence →', function () { loadExercise(idx + 1); }));
       else {
-        var more = el('a', 'btn-primary', 'Try more in COMPOSE <span aria-hidden="true">↗</span>');
+        var more = el('a', was ? 'btn-ghost' : 'btn-primary', 'Try more in COMPOSE <span aria-hidden="true">↗</span>');
         more.href = APP; more.target = '_blank'; more.rel = 'noopener';
         row.appendChild(more);
       }
-      if (was) row.appendChild(ghost('↺ Try this one', resetAll));
       $dock.appendChild(row);
       return;
     }
@@ -974,12 +1008,12 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     }
 
     if (sel.mode === 'view') {
-      $dock.appendChild(el('div', 'dock-label', label(sel.node) + ' · resolved ' + (sel.m.auto ? 'automatically ' : '') + 'by ' + sel.m.rule));
+      $dock.appendChild(el('div', 'dock-label', label(sel.node) + ' · resolved ' + 'by ' + sel.m.rule));
       $dock.appendChild(el('div', 'compose-line', nota(sel.m.term) + ' <span class="node-type-badge">' + typeHTML(sel.m.type) + '</span>'));
       var link = linkOf({ node: sel.node.id });
       if (link && link.say) { var say = el('div', 'dock-say'); say.textContent = link.say; $dock.appendChild(say); }
       var vrow = el('div', 'dock-row');
-      if (!sel.m.auto) vrow.appendChild(ghost('↺ Reset this node', function () { resetNode(sel.node); }));
+      vrow.appendChild(ghost('↺ Reset this node', function () { resetNode(sel.node); }));
       vrow.appendChild(ghost('Close', function () { sel = null; fb = null; renderAll(); }));
       $dock.appendChild(vrow);
       return;
@@ -1092,60 +1126,102 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
       p.addEventListener('click', function () { loadExercise(i); });
       $pills.appendChild(p);
     });
+    document.getElementById('d-prev').setAttribute('aria-disabled', idx === 0 ? 'true' : 'false');
+    document.getElementById('d-next').setAttribute('aria-disabled', idx === EXERCISES.length - 1 ? 'true' : 'false');
+    listButtons().forEach(function (b) { b.innerHTML = (idx + 1) + ' of ' + EXERCISES.length + ' <span aria-hidden="true">▾</span><span class="sr">, show all the sentences</span>'; });
   }
+
+  /* ---- the list of sentences: opened from "1 of 7", over the tree ------------- */
+  function listButtons() { return [].slice.call(document.querySelectorAll('.step, .nav-now')); }
+  function showList(open, back) {
+    var ol = document.getElementById('d-list');
+    if (open) {
+      ol.innerHTML = '';
+      EXERCISES.forEach(function (ex, i) {
+        var li = el('li'), b = el('button', solvedFlag[i] ? 'solved' : '', '<span class="n">' + (i + 1) + '</span><span class="s">' + esc(ex.sentence) + '</span>' +
+          (solvedFlag[i] ? '<span class="ok">Solved</span>' : '<span class="ok"></span>') + '<span class="t">' + esc(ex.topic) + '</span>');
+        b.type = 'button';
+        if (i === idx) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', function () { showList(false, true); if (i !== idx) loadExercise(i); });
+        li.appendChild(b); ol.appendChild(li);
+      });
+      ol.style.top = document.querySelector('.d-head').offsetHeight + 'px';
+      ol.style.bottom = document.querySelector('.demo-nav').offsetHeight + 'px';
+      listFrom = document.activeElement;
+    }
+    ol.hidden = !open;
+    listButtons().forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    if (open) ol.querySelector('[aria-current]').focus({ preventScroll: true });
+    else if (back && listFrom && listFrom.focus) listFrom.focus({ preventScroll: true });
+  }
+  function stepTo(i) { showList(false); if (i >= 0 && i < EXERCISES.length) loadExercise(i); }
 
   function renderAll() { refreshNodes(); renderDock(); renderNav(); }
 
-  /* ---- the first sentence, played once ----------------------------------------
-     When the demo comes into view it works "Frodo runs" by itself: the node,
-     the rule, the answer typed out, and what the step did. It stops at the
-     first click or key, and does not run where motion is turned down. */
-  function later(ms, fn) { auto.timers.push(setTimeout(function () { if (auto.on) fn(); }, ms)); }
+  /* ---- Autoplay ----------------------------------------------------------------
+     The demo waits for the visitor. Autoplay works the sentence from where it
+     stands: a node, its rule, the answer typed out, what the step did, and so
+     on up to the root. A click or a key anywhere stops it there. */
+  function later(ms, fn) { auto.timers.push(setTimeout(function () { if (auto.on) fn(); }, auto.step > 2 ? ms * 0.6 : ms)); }   // brisker after two steps
   function press(node) { if (node) node.classList.add('pressing'); }
+  function playButton() {
+    $play.innerHTML = auto.on ? '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1h8v8H1z"/></svg>Stop' : '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0v10L10 5z"/></svg>Autoplay';
+    $play.classList.toggle('on', auto.on);
+  }
   function stopAuto() {
     if (!auto.on) return;
     auto.on = false;
     auto.timers.forEach(clearTimeout); auto.timers = [];
-    $auto.hidden = true;
     $dock.setAttribute('aria-live', 'polite');
     Array.prototype.forEach.call(document.querySelectorAll('.pressing, .typing'), function (x) { x.classList.remove('pressing', 'typing'); });
     if (pin) { pin = null; drawLink(); }
+    playButton();
   }
   function startAuto() {
-    if (auto.done || touched || reduced || document.hidden || idx !== 0 || sel || !isAvailable(root)) return;
-    auto.done = true; auto.on = true;
-    $auto.hidden = false;
+    showList(false);
+    if (allDone()) { var had = solvedFlag[idx]; resetAll(); if (had) solvedFlag[idx] = had; }    // a sentence solved before stays solved
+    sel = null; chosen = null; val = ''; fb = null; rejected = {}; hint = null; pin = null;
+    auto.on = true; auto.step = 0; played[idx] = true;
     $dock.setAttribute('aria-live', 'off');
-    var answer = E.toStr(solution[root.id].term);
+    playButton(); renderAll(); renderHead();
+    later(500, playNode);
+  }
+  function nextNode() {                        // the first that is ready, from the words up
+    var found = null;
+    (function walk(n) { (n.children || []).forEach(walk); if (!found && isAvailable(n)) found = n; })(root);
+    return found;
+  }
+  function playNode() {
+    var node = nextNode();
+    if (!node) { stopAuto(); renderAll(); return; }
+    auto.step++;
+    pickNode(node);
     later(1000, function () {
-      pickNode(root);
-      later(1400, function () {
-        press($dock.querySelector('.rule-chip[data-rule="fa"]'));
-        later(500, function () {
-          var fa = rulesFor(root).filter(function (r) { return r.key === 'fa'; })[0];
-          if (!fa) { stopAuto(); return; }
-          pickRule(fa);
-          later(1000, function type() {
-            if (val.length < answer.length) {
-              val += answer.charAt(val.length);
-              if (entryInput) { entryInput.value = val; updateLive(); }
-              later(170, type);
-              return;
-            }
-            later(600, function () {
-              press($dock.querySelector('.btn-primary'));
-              later(500, function () {
-                check();
-                later(1200, function () {
-                  pin = { node: root.id, step: true }; drawLink();
-                  later(4200, stopAuto);
-                });
-              });
-            });
+      var ok = rulesFor(node).filter(function (r) { return r.ok; }), rule = ok.filter(function (r) { return r.abbr === solution[node.id].rule; })[0] || ok[0];
+      if (!rule) { stopAuto(); return; }
+      press($dock.querySelector('.rule-chip[data-rule="' + rule.key + '"]'));
+      later(400, function () {
+        pickRule(rule);
+        if (!chosen) { playedNode(node); return; }                  // nothing to write out
+        var answer = written(E.normalize(chosen.result.term)), pace = Math.min(110, 1700 / answer.length);
+        later(800, function type() {
+          if (val.length < answer.length) {
+            val = reduced ? answer : answer.slice(0, val.length + 1);
+            if (entryInput) { entryInput.value = val; entryInput.scrollLeft = entryInput.scrollWidth; updateLive(); }
+            later(pace, type);
+            return;
+          }
+          later(500, function () {
+            press($dock.querySelector('.btn-primary'));
+            later(350, function () { check(); if (getMeaning(node)) playedNode(node); else stopAuto(); });
           });
         });
       });
     });
+  }
+  function playedNode(node) {
+    later(300, function () { pin = { node: node.id, step: true }; drawLink(); });
+    later(2300, function () { pin = null; drawLink(); playNode(); });
   }
 
   /* ---- boot ------------------------------------------------------------------- */
@@ -1157,13 +1233,21 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     $pills = document.getElementById('demo-pills');
     $note = document.getElementById('link-note');
     $whole = document.getElementById('d-whole');
-    $auto = document.getElementById('d-auto');
+    $play = document.getElementById('d-play');
+    playButton();
+    $play.addEventListener('click', function () { if (auto.on) stopAuto(); else startAuto(); });
     document.getElementById('d-tc').addEventListener('click', function () { showTC = !showTC; renderHead(); });
     document.getElementById('d-reset').addEventListener('click', resetAll);
     $whole.addEventListener('click', function () { whole = !whole; fit(false); });
+    document.getElementById('d-prev').addEventListener('click', function () { stepTo(idx - 1); });
+    document.getElementById('d-next').addEventListener('click', function () { stepTo(idx + 1); });
+    listButtons().forEach(function (b) { b.addEventListener('click', function () { showList(document.getElementById('d-list').hidden, true); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('d-list').hidden) showList(false, true); });
+    // a press anywhere else closes the list
+    document.addEventListener('pointerdown', function (e) { if (!document.getElementById('d-list').hidden && !e.target.closest('.d-list, .step, .nav-now')) showList(false); });
 
-    // anything the visitor does ends the played derivation, before it is acted on
-    var mine = function () { touched = true; stopAuto(); };
+    // anything the visitor does ends the played derivation, before it is acted on; the button sees to itself
+    var mine = function (e) { if (!$play.contains(e.target) || e.key === 'Escape') stopAuto(); };
     document.addEventListener('pointerdown', mine, true);
     document.addEventListener('keydown', mine, true);
     document.addEventListener('visibilitychange', function () { if (document.hidden) stopAuto(); });
@@ -1185,27 +1269,20 @@ button.node-box:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 
     var narrow = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
     var tools = document.querySelector('.d-tools');
-    // on a phone the tools go up into the top row and the note that it is playing sits by the title; otherwise the other way round
+    // on a phone the tools go up into the top row; otherwise they stand by the title
     var seat = function () {
       var eb = document.querySelector('.d-eyebrow'), tr = document.querySelector('.d-title-row');
-      if (narrow && narrow.matches) { eb.appendChild(tools); tr.appendChild($auto); }
-      else { tr.appendChild(tools); eb.insertBefore($auto, eb.querySelector('.spacer')); }
+      if (narrow && narrow.matches) eb.appendChild(tools);
+      else tr.appendChild(tools);
     };
     seat();
     if (narrow && narrow.addEventListener) narrow.addEventListener('change', seat);
-    if (!canHover) $auto.textContent = 'Playing. Tap to take over.';
 
     loadExercise(0);
     new ResizeObserver(function () { fit(false); }).observe($canvas);
     window.addEventListener('resize', function () { fit(false); });
     var ready = function () {
-      if (layout && !Object.keys(meanings).some(function (k) { return !meanings[k].auto; }) && !auto.on) loadExercise(idx);
-      if ('IntersectionObserver' in window && !reduced) {
-        var io = new IntersectionObserver(function (es) {
-          es.forEach(function (x) { if (x.isIntersecting && x.intersectionRatio >= 0.5) { io.disconnect(); startAuto(); } });
-        }, { threshold: [0.5] });
-        io.observe(document.querySelector('.demo'));
-      }
+      if (layout && !Object.keys(meanings).length && !auto.on) loadExercise(idx);
     };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready); else ready();
   }

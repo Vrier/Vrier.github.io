@@ -295,8 +295,13 @@
   .res-lede em{font-style:italic;color:var(--accent-deep);}
 
   /* ---- compose standalone section ---- */
-  .cmp-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(24px,4vw,52px);align-items:start;}
-  .cmp-intro{font-size:1.0rem;line-height:1.6;color:var(--ink-soft);margin:0 0 26px;max-width:50ch;}
+  .cmp-grid{display:grid;grid-template-columns:1fr 1.05fr;grid-template-rows:auto 1fr;grid-template-areas:"top demo" "sheets demo";column-gap:clamp(24px,4vw,52px);align-items:start;}
+  .cmp-top{grid-area:top;} .cmp-sheets{grid-area:sheets;}
+  .cmp-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 26px;font-size:0.86rem;color:var(--ink-soft);}
+  .cmp-h{font-family:var(--sans);font-weight:600;font-size:1.1rem;letter-spacing:-0.01em;margin:30px 0 10px;}
+  .cmp-sheets .cmp-h{margin-top:0;}
+  .cmp-note{font-size:0.86rem;line-height:1.5;color:var(--ink-soft);margin:-4px 0 12px;}
+  .cmp-intro{font-size:1.0rem;line-height:1.6;color:var(--ink-soft);margin:0 0 20px;max-width:50ch;}
   .cmp-intro a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--rule-strong);}
   .cmp-intro a:hover{text-decoration-color:var(--accent);}
   .cmp-versions{display:flex;flex-direction:column;gap:10px;}
@@ -313,12 +318,14 @@
   .cmpv-desc{font-size:0.86rem;line-height:1.5;color:var(--ink-soft);margin:0;}
   .cmpv-desc a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px;}
   .cmpv-desc em{font-style:italic;}
-  .cmp-author{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  .cmp-author{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .cmpv-name .ar{font-weight:400;color:var(--ink-faint);}
+  .cmpv:hover .cmpv-name .ar{color:var(--accent-deep);}
   .cmpv-cta{background:var(--accent-soft);}
   .cmpv-cta:hover{background:oklch(0.92 0.045 45);}
-  .cmp-col-demo{align-self:stretch;min-height:520px;border:1px solid var(--rule);overflow:hidden;}
-  .cmp-more{margin:16px 0 0;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.03em;color:var(--ink-faint);}
-  .cmp-more a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--rule-strong);display:inline-block;padding:4px 0;}
+  .cmp-col-demo{grid-area:demo;position:sticky;top:96px;height:clamp(540px,calc(100vh - 120px),720px);scroll-margin-top:12px;border:1px solid var(--rule);overflow:hidden;}
+  .cmp-more{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.03em;color:var(--ink-faint);}
+  .cmp-more a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--rule-strong);display:inline-block;padding:10px 0;}
   .cmp-more a:hover{text-decoration-color:var(--accent);}
   .cmp-iframe{width:100%;height:100%;border:0;display:block;}
 
@@ -420,9 +427,10 @@
     .cube-fig{max-width:300px;}
     .res-feature{grid-template-columns:1fr;}
     .res-feature .rf-media{order:-1;border-left:none;border-bottom:1px solid var(--rule);min-height:180px;}
-    .cmp-grid{grid-template-columns:1fr;}
+    .cmp-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"top" "demo" "sheets";}
+    .cmp-sheets{margin-top:26px;}
     .cmp-author{grid-template-columns:1fr;}
-    .cmp-col-demo{min-height:0;height:620px;}
+    .cmp-col-demo{position:static;height:620px;}
     .hero-grid{grid-template-columns:1fr;}
     .portrait{max-width:340px;}
     .about-grid{grid-template-columns:1fr;}
@@ -494,9 +502,9 @@
     <nav class="main" id="nav">
       <a href="#about">About</a>
       <a href="#research">Research</a>
+      <a href="#compose">COMPOSE</a>
       <a href="#talks">Talks</a>
       <a href="#teaching">Teaching</a>
-      <a href="#compose">COMPOSE</a>
       <a href="#misc">Misc</a>
       <a href="#cv">CV</a>
       <a href="#contact">Contact</a>
@@ -597,7 +605,7 @@
           <div class="pn">→ 03</div>
           <h3>COMPOSE</h3>
           <p>Compositional Meaning Practice and Online Semantics Engine: an interactive tool and problem-set builder for teaching formal semantics.</p>
-          <div class="stat"><a href="#compose" class="stat-anchor">Demo ↓</a> · <a href="https://compose.tstephen.com" target="_blank" rel="noopener" class="stat-anchor">Full version ↗</a><br><span style="margin-top:5px;display:inline-block;"><span style="text-transform:none">λ</span>-calculus · Type-driven interpretation · Teaching</span></div>
+          <div class="stat"><a href="#compose-demo" class="stat-anchor">Demo ↓</a> · <a href="https://compose.tstephen.com" target="_blank" rel="noopener" class="stat-anchor">Full version ↗</a><br><span style="margin-top:5px;display:inline-block;"><span style="text-transform:none">λ</span>-calculus · Type-driven interpretation · Teaching</span></div>
         </div>
         <div class="proj" data-kw="formal-semantics presupposition philosophy-of-language">
           <div class="pn">→ 04</div>
@@ -607,6 +615,60 @@
         </div>
 
       </div>
+    </div>
+  </section>
+
+  <!-- COMPOSE -->
+  <section id="compose">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">COMPOSE</h2>
+      </div>
+      <div class="cmp-grid" data-kw="formal-semantics compositionality type-theory">
+        <div class="cmp-top">
+          <p class="cmp-intro">An online tool for practising compositional semantics, written in homage to the <a href="http://lambdacalculator.com/" target="_blank" rel="noopener">Lambda Calculator</a> (Champollion, Tauberer &amp; Romero). Each exercise is a syntactic tree. Students compose its meaning from the bottom up, choosing a rule at each node and typing the result, until the root gives the truth conditions. Free at <a href="https://compose.tstephen.com" target="_blank" rel="noopener">compose.tstephen.com</a>, with nothing to install and no account needed.</p>
+          <p class="cmp-go"><a class="btn" href="https://compose.tstephen.com" target="_blank" rel="noopener">Open COMPOSE <span class="ar" aria-hidden="true">↗</span></a><span>Opens with a sample worksheet.</span></p>
+        </div>
+        <div class="cmp-col-demo" id="compose-demo">
+          <iframe src="compose/demo.html" title="COMPOSE: interactive demo" loading="lazy" class="cmp-iframe"></iframe>
+        </div>
+        <div class="cmp-sheets">
+          <p class="cmp-intro">Denotations are typed λ&#8209;terms, and answers are graded by meaning: any α-, β- or η-equivalent answer is accepted. The rules include Function Application, Predicate Modification, Predicate Abstraction, Intensional Function Application and Quantifier Raising, with Partee's (1986) type-shifts.</p>
+          <h3 class="cmp-h">Worksheets</h3>
+          <p class="cmp-note">Each link opens its set. The code works too, typed into the app.</p>
+          <div class="cmp-versions">
+            <a class="cmpv" style="--c:oklch(0.65 0.09 185);--cs:oklch(0.955 0.028 185);--cd:oklch(0.38 0.06 195);" href="https://compose.tstephen.com/?code=KT6WF4" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Coppock &amp; Champollion <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code KT6WF4</span></div>
+              <p class="cmpv-desc">Worksheets for <em>Invitation to Formal Semantics</em>, <span style="white-space:nowrap">§6–§12</span>.</p>
+            </a>
+            <a class="cmpv" style="--c:oklch(0.6 0.09 255);--cs:oklch(0.945 0.02 250);--cd:oklch(0.36 0.05 255);" href="https://compose.tstephen.com/?code=CETGZ4" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Heim &amp; Kratzer <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code CETGZ4</span></div>
+              <p class="cmpv-desc">Worksheets for <em>Semantics in Generative Grammar</em>.</p>
+            </a>
+            <a class="cmpv" style="--c:oklch(0.62 0.1 145);--cs:oklch(0.955 0.03 145);--cd:oklch(0.38 0.07 150);" href="https://compose.tstephen.com/?code=JEF75G" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Altshuler, Parsons &amp; Schwarzschild <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code JEF75G</span></div>
+              <p class="cmpv-desc">Chapters 3–5 of <em>A Course in Semantics</em>, in the book's own system of translation into logic.</p>
+            </a>
+            <a class="cmpv" style="--c:oklch(0.6 0.1 330);--cs:oklch(0.955 0.025 330);--cd:oklch(0.4 0.07 330);" href="https://compose.tstephen.com/?code=QIPYVM" target="_blank" rel="noopener">
+              <div class="cmpv-head"><span class="cmpv-name">Classic papers <span class="ar" aria-hidden="true">↗</span></span><span class="cmpv-path">Code QIPYVM</span></div>
+              <p class="cmpv-desc">Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981 and Link 1983.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+      <h3 class="cmp-h">Make your own</h3>
+      <div class="cmp-author">
+        <a class="cmpv" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/?editor=1" target="_blank" rel="noopener">
+          <div class="cmpv-head"><span class="cmpv-name">Editor <span class="ar" aria-hidden="true">↗</span></span></div>
+          <p class="cmpv-desc">Write or adapt worksheets with live validation and download them as <code>.compose.json</code> files. Any built-in worksheet works as a template. No account needed.</p>
+        </a>
+        <a class="cmpv cmpv-cta" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/guide/" target="_blank" rel="noopener">
+          <div class="cmpv-head"><span class="cmpv-name">For instructors <span class="ar" aria-hidden="true">↗</span></span></div>
+          <p class="cmpv-desc">Host your own version for a class, choose what students see and give them its code. Progress syncs to their accounts, and edits reach them straight away. Instructor accounts by invite code.</p>
+        </a>
+      </div>
+      <h3 class="cmp-h">Help and files</h3>
+      <p class="cmp-more"><a href="https://compose.tstephen.com/help/" target="_blank" rel="noopener">Student help</a><a href="https://compose.tstephen.com/files/" target="_blank" rel="noopener">Every worksheet as a file</a><a href="https://compose.tstephen.com/about/" target="_blank" rel="noopener">How to cite</a></p>
     </div>
   </section>
 
@@ -685,56 +747,6 @@
       <figure class="band">
         <img src="images/summit.jpg" alt="On a summit above the clouds" loading="lazy" decoding="async" style="object-position:center 20%;">
       </figure>
-    </div>
-  </section>
-
-  <!-- COMPOSE -->
-  <section id="compose">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="sec-title">COMPOSE</h2>
-      </div>
-      <div class="cmp-grid" data-kw="formal-semantics compositionality type-theory">
-        <div class="cmp-col-text">
-          <p class="cmp-intro">An online tool for practising compositional semantics, written in homage to the <a href="http://lambdacalculator.com/" target="_blank" rel="noopener">Lambda Calculator</a> (Champollion, Tauberer &amp; Romero). Each exercise is a syntactic tree. Students compose its meaning from the bottom up, choosing a rule at each node and typing the result, until the root gives the truth conditions. Denotations are typed λ&#8209;terms, and answers are graded by meaning: any α-, β- or η-equivalent answer is accepted. The rules include Function Application, Predicate Modification, Predicate Abstraction, Intensional Function Application and Quantifier Raising, with Partee's (1986) type-shifts. Free at <a href="https://compose.tstephen.com" target="_blank" rel="noopener">compose.tstephen.com</a>, with nothing to install and no account needed. The worksheet library opens with six-character codes, typed into the app or carried by a link.</p>
-          <div class="cmp-versions">
-            <a class="cmpv" style="--c:oklch(0.75 0.12 75);--cs:oklch(0.955 0.035 80);--cd:oklch(0.45 0.09 65);" href="https://compose.tstephen.com" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Try it</span><span class="cmpv-path">compose.tstephen.com</span></div>
-              <p class="cmpv-desc">Opens with a sample worksheet.</p>
-            </a>
-            <a class="cmpv" style="--c:oklch(0.65 0.09 185);--cs:oklch(0.955 0.028 185);--cd:oklch(0.38 0.06 195);" href="https://compose.tstephen.com/?code=KT6WF4" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Coppock &amp; Champollion</span><span class="cmpv-path">Code KT6WF4</span></div>
-              <p class="cmpv-desc">Worksheets for <em>Invitation to Formal Semantics</em>, <span style="white-space:nowrap">§6–§12</span>.</p>
-            </a>
-            <a class="cmpv" style="--c:oklch(0.6 0.09 255);--cs:oklch(0.945 0.02 250);--cd:oklch(0.36 0.05 255);" href="https://compose.tstephen.com/?code=CETGZ4" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Heim &amp; Kratzer</span><span class="cmpv-path">Code CETGZ4</span></div>
-              <p class="cmpv-desc">Worksheets for <em>Semantics in Generative Grammar</em>.</p>
-            </a>
-            <a class="cmpv" style="--c:oklch(0.62 0.1 145);--cs:oklch(0.955 0.03 145);--cd:oklch(0.38 0.07 150);" href="https://compose.tstephen.com/?code=JEF75G" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Altshuler, Parsons &amp; Schwarzschild</span><span class="cmpv-path">Code JEF75G</span></div>
-              <p class="cmpv-desc">Chapters 3–5 of <em>A Course in Semantics</em>, in the book's own system of translation into logic.</p>
-            </a>
-            <a class="cmpv" style="--c:oklch(0.6 0.1 330);--cs:oklch(0.955 0.025 330);--cd:oklch(0.4 0.07 330);" href="https://compose.tstephen.com/?code=QIPYVM" target="_blank" rel="noopener">
-              <div class="cmpv-head"><span class="cmpv-name">Classic papers</span><span class="cmpv-path">Code QIPYVM</span></div>
-              <p class="cmpv-desc">Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981 and Link 1983.</p>
-            </a>
-          </div>
-        </div>
-        <div class="cmp-col-demo">
-          <iframe src="compose/demo.html" title="COMPOSE: interactive demo" loading="lazy" class="cmp-iframe"></iframe>
-        </div>
-      </div>
-      <div class="cmp-author">
-        <a class="cmpv" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/?editor=1" target="_blank" rel="noopener">
-          <div class="cmpv-head"><span class="cmpv-name">Editor</span><span class="cmpv-path">No account</span></div>
-          <p class="cmpv-desc">Write or adapt worksheets with live validation and download them as <code>.compose.json</code> files. Any built-in worksheet works as a template.</p>
-        </a>
-        <a class="cmpv cmpv-cta" style="--c:var(--accent);--cs:var(--accent-soft);--cd:var(--accent-deep);" href="https://compose.tstephen.com/guide/" target="_blank" rel="noopener">
-          <div class="cmpv-head"><span class="cmpv-name">For instructors</span><span class="cmpv-path">/guide</span></div>
-          <p class="cmpv-desc">Host your own version for a class, choose what students see and give them its code. Progress syncs to their accounts, and edits reach them straight away. Instructor accounts by invite code.</p>
-        </a>
-      </div>
-      <p class="cmp-more"><a href="https://compose.tstephen.com/help/" target="_blank" rel="noopener">Student help</a> · <a href="https://compose.tstephen.com/files/" target="_blank" rel="noopener">Every worksheet as a file</a> · <a href="https://compose.tstephen.com/about/" target="_blank" rel="noopener">How to cite</a></p>
     </div>
   </section>
 
